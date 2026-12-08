@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#4A5D4E" />
+  <meta name="description" content="Undangan pernikahan digital Risa & Daffa — sebuah perayaan cinta di tengah taman yang tenang." />
+  <title>Risa &amp; Daffa — The Wedding</title>
+
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%234A5D4E'/%3E%3Ctext x='16' y='21.5' font-family='Georgia,serif' font-size='13' fill='%23C5A059' text-anchor='middle'%3ER%26D%3C/text%3E%3C/svg%3E" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400;1,500&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS (utility layer) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            ivory: "#FAF7F2",
+            sage: "#4A5D4E",
+            rose: "#C88A91",
+            gold: "#C5A059"
+          },
+          fontFamily: {
+            serif: ['"Cormorant Garamond"', "Georgia", "serif"],
+            sans: ["Jost", "system-ui", "sans-serif"]
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Custom styles (loaded after Tailwind so the design system stays authoritative) -->
+  <link rel="stylesheet" href="assets/css/style.css" />
+</head>
+
+<body class="is-locked intro-pending">
+
+  <!-- ============================================================= -->
+  <!-- HERO — 5 layered parallax scene + gate card                    -->
+  <!-- ============================================================= -->
+  <header id="hero" class="hero">
+    <div class="hero__layers" aria-hidden="true">
+      <img class="hero__layer hero__layer--1" data-depth="1" src="assets/images/background.jpeg" alt="" />
+      <img class="hero__layer hero__layer--2" data-depth="2" src="assets/images/tanaman.png" alt="" />
+      <img class="hero__layer hero__layer--3" data-depth="3" src="assets/images/airmancur.png" alt="" />
+      <img class="hero__layer hero__layer--4" data-depth="4" src="assets/images/daunranting.png" alt="" />
+      <img class="hero__layer hero__layer--5" data-depth="5" src="assets/images/bungarumput.png" alt="" />
+    </div>
+
+    <div class="hero__scrim" aria-hidden="true"></div>
+
+    <div class="hero__content">
+      <p class="hero__eyebrow intro-fade">The Wedding Of</p>
+      <h1 class="hero__monogram intro-fade">R <span>&amp;</span> D</h1>
+      <p class="hero__names intro-fade">Risa &amp; Daffa</p>
+      <p class="hero__date intro-fade">20 &middot; 12 &middot; 2026</p>
+
+      <div class="gate-card intro-fade" id="gateCard">
+        <p class="gate-card__kepada">
+          Kepada Yth.<br />
+          <span>Bapak / Ibu / Saudara/i</span>
+        </p>
+        <p class="gate-card__guest" id="heroGuest">Tamu Undangan</p>
+        <button type="button" class="btn btn--gold btn--block" id="openInvitation">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="4" y="10" width="16" height="10" rx="2"></rect>
+            <path d="M8 10V7a4 4 0 0 1 7.5-2"></path>
+            <circle cx="12" cy="15" r="1.2" fill="currentColor" stroke="none"></circle>
+          </svg>
+          <span>Buka Undangan</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="scroll-hint intro-fade" aria-hidden="true">
+      <span>Scroll</span>
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 5v14"></path>
+        <path d="m6 13 6 6 6-6"></path>
+      </svg>
+    </div>
+  </header>
+
+  <main>
+    <!-- =========================================================== -->
+    <!-- SECTION 1 — COUNTDOWN                                        -->
+    <!-- =========================================================== -->
+    <section id="countdown" class="section section--ivory">
+      <div class="section-glow section-glow--rose" aria-hidden="true"></div>
+      <div class="wrap">
+        <header class="section-head reveal">
+          <p class="eyebrow">Save The Date</p>
+          <h2 class="section-title">Menghitung Hari Bahagia</h2>
+          <p class="section-sub">Dengan penuh rasa syukur, kami menanti momen istimewa ini. Semoga setiap langkah kami senantiasa diberkahi hingga hari bahagia tiba.</p>
+        </header>
+
+        <div class="countdown reveal" role="timer" aria-live="polite" aria-label="Hitung mundur menuju hari resepsi">
+          <div class="countdown__box">
+            <span class="countdown__num" id="cd-days">00</span>
+            <span class="countdown__label">Hari</span>
+          </div>
+          <span class="countdown__sep" aria-hidden="true">:</span>
+          <div class="countdown__box">
+            <span class="countdown__num" id="cd-hours">00</span>
+            <span class="countdown__label">Jam</span>
+          </div>
+          <span class="countdown__sep" aria-hidden="true">:</span>
+          <div class="countdown__box">
+            <span class="countdown__num" id="cd-minutes">00</span>
+            <span class="countdown__label">Menit</span>
+          </div>
+          <span class="countdown__sep" aria-hidden="true">:</span>
+          <div class="countdown__box">
+            <span class="countdown__num" id="cd-seconds">00</span>
+            <span class="countdown__label">Detik</span>
+          </div>
+        </div>
+
+        <p class="countdown__date reveal">Minggu, 20 Desember 2026 &middot; 10.00 WIB</p>
+
+        <div class="countdown__actions reveal">
+          <button type="button" class="btn btn--sage" id="addCalendar">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="5" width="18" height="16" rx="2"></rect>
+              <path d="M16 3v4M8 3v4M3 11h18"></path>
+              <path d="M12 15v3M10.5 16.5h3"></path>
+            </svg>
+            <span>Simpan ke Kalender</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================== -->
+    <!-- SECTION 2 — BRIDE & GROOM                                    -->
+    <!-- =========================================================== -->
+    <section id="couple" class="section section--soft">
+      <div class="section-glow section-glow--gold" aria-hidden="true"></div>
+      <div class="wrap">
+        <header class="section-head reveal">
+          <p class="eyebrow">The Bride &amp; Groom</p>
+          <h2 class="section-title">Mempelai Berbahagia</h2>
+          <p class="section-sub">&ldquo;Dan di antara tanda-tanda kekuasaan-Nya, Dia menciptakan untukmu pasangan dari jenismu sendiri, agar kamu merasa tenteram&hellip;&rdquo; &mdash; QS. Ar-Rum: 21</p>
+        </header>
+
+        <div class="couple-grid">
+          <article class="profile reveal">
+            <div class="profile__photo profile__photo--bride">
+              <span class="profile__initials">R</span>
+              <span class="profile__tag">The Bride</span>
+            </div>
+            <div class="profile__body">
+              <h3 class="profile__name">Risa Amelia Putri</h3>
+              <p class="profile__line">Putri dari</p>
+              <p class="profile__parents">Bapak Hendra Wijaya<br />&amp; Ibu Siti Nurhaliza</p>
+              <p class="profile__place">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0Z"></path>
+                  <circle cx="12" cy="10" r="2.5"></circle>
+                </svg>
+                Lahir di Bandung
+              </p>
+            </div>
+          </article>
+
+          <div class="couple__amp reveal" aria-hidden="true">&amp;</div>
+
+          <article class="profile reveal">
+            <div class="profile__photo profile__photo--groom">
+              <span class="profile__initials">D</span>
+              <span class="profile__tag">The Groom</span>
+            </div>
+            <div class="profile__body">
+              <h3 class="profile__name">Daffa Ramadhan</h3>
+              <p class="profile__line">Putra dari</p>
+              <p class="profile__parents">Bapak Ahmad Fauzi<br />&amp; Ibu Dewi Lestari</p>
+              <p class="profile__place">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0Z"></path>
+                  <circle cx="12" cy="10" r="2.5"></circle>
+                </svg>
+                Lahir di Jakarta
+              </p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================== -->
+    <!-- SECTION 3 — WEDDING EVENTS                                   -->
+    <!-- =========================================================== -->
+    <section id="events" class="section section--ivory">
+      <div class="wrap">
+        <header class="section-head reveal">
+          <p class="eyebrow">Wedding Events</p>
+          <h2 class="section-title">Rangkaian Acara</h2>
+          <p class="section-sub">Merupakan suatu kehormatan dan kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir dalam rangkaian acara kami.</p>
+        </header>
+
+        <div class="events-grid">
+          <article class="event-card reveal">
+            <div class="event-card__head">
+              <span class="event-card__icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="9" cy="14" r="5"></circle>
+                  <circle cx="15" cy="14" r="5"></circle>
+                  <path d="M9 9 7 6h4l-2 3M15 9l-2-3h4l-2 3"></path>
+                </svg>
+              </span>
+              <p class="event-card__kicker">Akad Nikah</p>
+            </div>
+            <div class="event-card__body">
+              <div class="event-card__row">
+                <span class="event-card__label">Hari &amp; Tanggal</span>
+                <p class="event-card__value">Minggu, 20 Desember 2026</p>
+              </div>
+              <div class="event-card__row">
+                <span class="event-card__label">Pukul</span>
+                <p class="event-card__value">08.00 &ndash; 10.00 WIB</p>
+              </div>
+              <div class="event-card__row">
+                <span class="event-card__label">Tempat</span>
+                <p class="event-card__value">Masjid Agung Al-Azhar<br /><span class="muted">Jl. Sisingamangaraja No. 1, Kebayoran Baru, Jakarta Selatan</span></p>
+              </div>
+            </div>
+            <a class="btn btn--outline btn--block" href="https://www.google.com/maps/search/?api=1&amp;query=Masjid%20Agung%20Al-Azhar%2C%20Jl.%20Sisingamangaraja%20No.1%2C%20Kebayoran%20Baru%2C%20Jakarta%20Selatan" target="_blank" rel="noopener noreferrer">
+              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0Z"></path>
+                <circle cx="12" cy="10" r="2.5"></circle>
+              </svg>
+              <span>Lihat Lokasi (Google Maps)</span>
+            </a>
+          </article>
+
+          <article class="event-card reveal">
+            <div class="event-card__head">
+              <span class="event-card__icon event-card__icon--rose" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M8 3h8l-1.5 5h-5L8 3Z"></path>
+                  <path d="M9.5 8h5l1 8a4 4 0 0 1-7 0l1-8Z"></path>
+                  <path d="M12 12v4"></path>
+                </svg>
+              </span>
+              <p class="event-card__kicker">Resepsi Pernikahan</p>
+            </div>
+            <div class="event-card__body">
+              <div class="event-card__row">
+                <span class="event-card__label">Hari &amp; Tanggal</span>
+                <p class="event-card__value">Minggu, 20 Desember 2026</p>
+              </div>
+              <div class="event-card__row">
+                <span class="event-card__label">Pukul</span>
+                <p class="event-card__value">11.00 &ndash; 14.00 WIB</p>
+              </div>
+              <div class="event-card__row">
+                <span class="event-card__label">Tempat</span>
+                <p class="event-card__value">The Grand Garden Ballroom<br /><span class="muted">Jl. Kemang Raya No. 12, Jakarta Selatan</span></p>
+              </div>
+            </div>
+            <a class="btn btn--outline btn--block" href="https://www.google.com/maps/search/?api=1&amp;query=The%20Grand%20Garden%20Ballroom%2C%20Jl.%20Kemang%20Raya%20No.12%2C%20Jakarta%20Selatan" target="_blank" rel="noopener noreferrer">
+              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0Z"></path>
+                <circle cx="12" cy="10" r="2.5"></circle>
+              </svg>
+              <span>Lihat Lokasi (Google Maps)</span>
+            </a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================== -->
+    <!-- SECTION 4 — OUR JOURNEY (full-bleed parallax zoom-out)       -->
+    <!-- =========================================================== -->
+    <section id="journey" class="journey" aria-labelledby="journeyTitle">
+      <div class="journey__stage">
+        <div class="journey__media" aria-hidden="true">
+          <img class="journey__layer journey__layer--1" src="assets/images/background2.jpeg" alt="" loading="lazy" decoding="async" />
+          <img class="journey__layer journey__layer--2" src="assets/images/patung.png" alt="" loading="lazy" decoding="async" />
+          <img class="journey__layer journey__layer--3" src="assets/images/paviliun.png" alt="" loading="lazy" decoding="async" />
+          <img class="journey__layer journey__layer--4" src="assets/images/paviliungarden.png" alt="" loading="lazy" decoding="async" />
+        </div>
+
+        <div class="journey__scrim" aria-hidden="true"></div>
+
+        <div class="journey__content">
+          <header class="journey__intro">
+            <div class="journey__intro-inner">
+              <p class="eyebrow eyebrow--light">Our Journey</p>
+              <h2 class="journey__title" id="journeyTitle">Kisah Perjalanan Kami</h2>
+              <p class="journey__sub">Setiap langkah membawa kami pada satu tujuan &mdash; sebuah janji untuk saling menjaga seumur hidup.</p>
+            </div>
+          </header>
+
+          <div class="journey__phases">
+            <article class="journey__phase" data-phase="1">
+              <div class="journey__phase-inner">
+                <span class="journey__year">2019</span>
+                <h3 class="journey__phase-title">Pertemuan Pertama</h3>
+                <p class="journey__phase-text">Di sebuah acara kampus, takdir mempertemukan kami dalam percakapan yang tak terduga. Sejak hari itu, nama satu sama lain tak pernah lepas dari ingatan.</p>
+              </div>
+            </article>
+
+            <article class="journey__phase" data-phase="2">
+              <div class="journey__phase-inner">
+                <span class="journey__year">2021</span>
+                <h3 class="journey__phase-title">Memilih Berjalan Bersama</h3>
+                <p class="journey__phase-text">Melewati suka dan duka, kami memutuskan untuk saling menggenggam tangan dan menapaki perjalanan yang sama, menuju masa depan yang kami impikan.</p>
+              </div>
+            </article>
+
+            <article class="journey__phase" data-phase="3">
+              <div class="journey__phase-inner">
+                <span class="journey__year">2024</span>
+                <h3 class="journey__phase-title">Lamaran</h3>
+                <p class="journey__phase-text">Di hadapan keluarga tercinta, Daffa menyatakan niat baiknya untuk meminang Risa. Sebuah momen yang penuh haru, doa, dan rasa syukur yang mendalam.</p>
+              </div>
+            </article>
+
+            <article class="journey__phase" data-phase="4">
+              <div class="journey__phase-inner">
+                <span class="journey__year">2026</span>
+                <h3 class="journey__phase-title">Menuju Halal</h3>
+                <p class="journey__phase-text">Dengan izin dan doa dari orang-orang tercinta, kami melangkah ke jenjang pernikahan, mengikat janji suci untuk sehidup semati.</p>
+              </div>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================== -->
+    <!-- SECTION 5 — GALLERY                                          -->
+    <!-- =========================================================== -->
+    <section id="gallery" class="section section--ivory">
+      <div class="wrap wrap--wide">
+        <header class="section-head reveal">
+          <p class="eyebrow">Our Memories</p>
+          <h2 class="section-title">Album Bahagia</h2>
+          <p class="section-sub">Sekeping kenangan yang kami abadikan di taman ini, untuk dikenang dan diceritakan kembali di hari tua nanti.</p>
+        </header>
+
+        <div class="gallery__grid" id="galleryGrid">
+          <button type="button" class="gallery__item reveal" data-bg="assets/images/background.jpeg" data-fg="assets/images/daunranting.png" data-pos="center 35%" data-zoom="1" data-caption="Taman impian kami" style="--pos:center 35%; --zoom:1;">
+            <span class="gallery__media">
+              <img class="gallery__layer" src="assets/images/background.jpeg" alt="" loading="lazy" decoding="async" />
+              <img class="gallery__layer" src="assets/images/daunranting.png" alt="" loading="lazy" decoding="async" />
+            </span>
+            <span class="gallery__overlay">
+              <span class="gallery__cap">Taman impian kami</span>
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5M8 11h6M11 8v6"></path>
+              </svg>
+            </span>
+          </button>
+
+          <button type="button" class="gallery__item reveal" data-bg="assets/images/background.jpeg" data-fg="assets/images/tanaman.png" data-pos="20% center" data-zoom="1.05" data-caption="Hijau yang menenangkan" style="--pos:20% center; --zoom:1.05;">
+            <span class="gallery__media">
+              <img class="gallery__layer" src="assets/images/background.jpeg" alt="" loading="lazy" decoding="async" />
+              <img class="gallery__layer" src="assets/images/tanaman.png" alt="" loading="lazy" decoding="async" />
+            </span>
+            <span class="gallery__overlay">
+              <span class="gallery__cap">Hijau yang menenangkan</span>
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5M8 11h6M11 8v6"></path>
+              </svg>
+            </span>
+          </button>
+
+          <button type="button" class="gallery__item reveal" data-bg="assets/images/background.jpeg" data-fg="assets/images/airmancur.png" data-pos="80% center" data-zoom="1.05" data-caption="Air mancur di sisi taman" style="--pos:80% center; --zoom:1.05;">
+            <span class="gallery__media">
+              <img class="gallery__layer" src="assets/images/background.jpeg" alt="" loading="lazy" decoding="async" />
+              <img class="gallery__layer" src="assets/images/airmancur.png" alt="" loading="lazy" decoding="async" />
+            </span>
+            <span class="gallery__overlay">
+              <span class="gallery__cap">Air mancur di sisi taman</span>
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5M8 11h6M11 8v6"></path>
+              </svg>
+            </span>
+          </button>
+
+          <button type="button" class="gallery__item reveal" data-bg="assets/images/background.jpeg" data-fg="assets/images/bungarumput.png" data-pos="center bottom" data-zoom="1" data-caption="Bunga di kaki langit" style="--pos:center bottom; --zoom:1;">
+            <span class="gallery__media">
+              <img class="gallery__layer" src="assets/images/background.jpeg" alt="" loading="lazy" decoding="async" />
+              <img class="gallery__layer" src="assets/images/bungarumput.png" alt="" loading="lazy" decoding="async" />
+            </span>
+            <span class="gallery__overlay">
+              <span class="gallery__cap">Bunga di kaki langit</span>
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5M8 11h6M11 8v6"></path>
+              </svg>
+            </span>
+          </button>
+
+          <button type="button" class="gallery__item reveal" data-bg="assets/images/background.jpeg" data-fg="assets/images/daunranting.png" data-pos="60% 30%" data-zoom="1.15" data-caption="Ranting yang berbisik" style="--pos:60% 30%; --zoom:1.15;">
+            <span class="gallery__media">
+              <img class="gallery__layer" src="assets/images/background.jpeg" alt="" loading="lazy" decoding="async" />
+              <img class="gallery__layer" src="assets/images/daunranting.png" alt="" loading="lazy" decoding="async" />
+            </span>
+            <span class="gallery__overlay">
+              <span class="gallery__cap">Ranting yang berbisik</span>
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5M8 11h6M11 8v6"></path>
+              </svg>
+            </span>
+          </button>
+
+          <button type="button" class="gallery__item reveal" data-bg="assets/images/background.jpeg" data-fg="assets/images/tanaman.png" data-pos="center 60%" data-zoom="1" data-caption="Cahaya sore di taman" style="--pos:center 60%; --zoom:1;">
+            <span class="gallery__media">
+              <img class="gallery__layer" src="assets/images/background.jpeg" alt="" loading="lazy" decoding="async" />
+              <img class="gallery__layer" src="assets/images/tanaman.png" alt="" loading="lazy" decoding="async" />
+            </span>
+            <span class="gallery__overlay">
+              <span class="gallery__cap">Cahaya sore di taman</span>
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5M8 11h6M11 8v6"></path>
+              </svg>
+            </span>
+          </button>
+
+          <button type="button" class="gallery__item reveal" data-bg="assets/images/background.jpeg" data-fg="assets/images/airmancur.png" data-pos="70% 40%" data-zoom="1.2" data-caption="Air yang menenteramkan" style="--pos:70% 40%; --zoom:1.2;">
+            <span class="gallery__media">
+              <img class="gallery__layer" src="assets/images/background.jpeg" alt="" loading="lazy" decoding="async" />
+              <img class="gallery__layer" src="assets/images/airmancur.png" alt="" loading="lazy" decoding="async" />
+            </span>
+            <span class="gallery__overlay">
+              <span class="gallery__cap">Air yang menenteramkan</span>
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5M8 11h6M11 8v6"></path>
+              </svg>
+            </span>
+          </button>
+
+          <button type="button" class="gallery__item reveal" data-bg="assets/images/background.jpeg" data-fg="assets/images/bungarumput.png" data-pos="30% bottom" data-zoom="1.1" data-caption="Hamparan bunga di senja" style="--pos:30% bottom; --zoom:1.1;">
+            <span class="gallery__media">
+              <img class="gallery__layer" src="assets/images/background.jpeg" alt="" loading="lazy" decoding="async" />
+              <img class="gallery__layer" src="assets/images/bungarumput.png" alt="" loading="lazy" decoding="async" />
+            </span>
+            <span class="gallery__overlay">
+              <span class="gallery__cap">Hamparan bunga di senja</span>
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5M8 11h6M11 8v6"></path>
+              </svg>
+            </span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================== -->
+    <!-- SECTION 6 — WEDDING GIFT                                     -->
+    <!-- =========================================================== -->
+    <section id="gift" class="section section--rose">
+      <div class="section-glow section-glow--gold" aria-hidden="true"></div>
+      <div class="wrap">
+        <header class="section-head reveal">
+          <p class="eyebrow">Wedding Gift</p>
+          <h2 class="section-title">Kado Pernikahan</h2>
+          <p class="section-sub">Terima kasih atas perhatian dan tanda kasih Anda. Setiap doa dan pemberian adalah berkat yang berarti bagi kami.</p>
+        </header>
+
+        <div class="gift-grid">
+          <article class="gift-card reveal">
+            <div class="gift-card__top">
+              <span class="gift-card__bank">Bank Mandiri</span>
+              <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="2" y="5" width="20" height="14" rx="2"></rect><path d="M2 10h20"></path>
+              </svg>
+            </div>
+            <p class="gift-card__label">Nomor Rekening</p>
+            <p class="gift-card__number">1234 5678 9012</p>
+            <p class="gift-card__name">a.n. Risa Amelia Putri</p>
+            <button type="button" class="btn btn--gold btn--block gift-card__copy" data-copy="123456789012">
+              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="9" y="9" width="12" height="12" rx="2"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path>
+              </svg>
+              <span>Salin Nomor Rekening</span>
+            </button>
+          </article>
+
+          <article class="gift-card reveal">
+            <div class="gift-card__top">
+              <span class="gift-card__bank">DANA / GoPay</span>
+              <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="6" y="2" width="12" height="20" rx="2.5"></rect><path d="M10 18h4"></path>
+              </svg>
+            </div>
+            <p class="gift-card__label">Nomor Telepon</p>
+            <p class="gift-card__number">0812 3456 7890</p>
+            <p class="gift-card__name">a.n. Daffa Ramadhan</p>
+            <button type="button" class="btn btn--gold btn--block gift-card__copy" data-copy="081234567890">
+              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="9" y="9" width="12" height="12" rx="2"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path>
+              </svg>
+              <span>Salin Nomor Rekening</span>
+            </button>
+          </article>
+        </div>
+
+        <p class="gift__note reveal">Tanda kasih dapat dikirimkan secara digital melalui rekening di atas. Terima kasih atas kebaikan hati Anda.</p>
+      </div>
+    </section>
+
+    <!-- =========================================================== -->
+    <!-- SECTION 7 — RSVP & WISHES                                    -->
+    <!-- =========================================================== -->
+    <section id="rsvp" class="section section--ivory">
+      <div class="wrap">
+        <header class="section-head reveal">
+          <p class="eyebrow">RSVP &amp; Wishes</p>
+          <h2 class="section-title">Konfirmasi Kehadiran &amp; Doa</h2>
+          <p class="section-sub">Sampaikan konfirmasi kehadiran dan doa restu Anda untuk kami. Kehadiran dan doa Anda adalah kebahagiaan bagi kami.</p>
+        </header>
+
+        <div class="rsvp-grid">
+          <form class="rsvp-form reveal" id="rsvpForm" novalidate>
+            <div class="field">
+              <label for="rsvpName">Nama Tamu</label>
+              <input type="text" id="rsvpName" name="name" placeholder="Nama lengkap Anda" autocomplete="name" maxlength="60" />
+            </div>
+
+            <div class="field-row">
+              <div class="field">
+                <label for="rsvpAttend">Konfirmasi Kehadiran</label>
+                <div class="select-wrap">
+                  <select id="rsvpAttend" name="attendance">
+                    <option value="Hadir">Hadir</option>
+                    <option value="Tidak Hadir">Tidak Hadir</option>
+                    <option value="Masih Ragu">Masih Ragu</option>
+                  </select>
+                </div>
+              </div>
+              <div class="field">
+                <label for="rsvpGuests">Jumlah Tamu</label>
+                <div class="select-wrap">
+                  <select id="rsvpGuests" name="guests">
+                    <option value="1">1 Orang</option>
+                    <option value="2">2 Orang</option>
+                    <option value="3">3 Orang</option>
+                    <option value="4">4 Orang</option>
+                    <option value="5">5 Orang</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="rsvpMessage">Ucapan &amp; Doa</label>
+              <textarea id="rsvpMessage" name="message" rows="5" placeholder="Tuliskan ucapan dan doa terbaik Anda..." maxlength="500"></textarea>
+            </div>
+
+            <button type="submit" class="btn btn--sage btn--block">
+              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m22 2-7 20-4-9-9-4 20-7Z"></path><path d="M22 2 11 13"></path>
+              </svg>
+              <span>Kirim Ucapan</span>
+            </button>
+            <p class="rsvp-form__hint">Ucapan Anda akan langsung tampil pada daftar di samping.</p>
+          </form>
+
+          <div class="wishes reveal">
+            <div class="wishes__head">
+              <div>
+                <h3 class="wishes__title">Ucapan &amp; Doa</h3>
+                <p class="wishes__count"><span id="wishCount">0</span> ucapan</p>
+              </div>
+              <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8Z"></path>
+              </svg>
+            </div>
+            <div class="wishes__list" id="wishesList" aria-live="polite"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================== -->
+    <!-- SECTION 8 — CLOSING QUOTE                                    -->
+    <!-- =========================================================== -->
+    <section id="closing" class="section section--closing">
+      <div class="section-glow section-glow--light" aria-hidden="true"></div>
+      <div class="wrap">
+        <header class="section-head section-head--light reveal">
+          <p class="eyebrow eyebrow--light">With Love</p>
+          <h2 class="section-title">Terima Kasih</h2>
+          <p class="section-sub">Merupakan suatu kebahagiaan dan kehormatan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir dan memberikan doa restu.</p>
+        </header>
+
+        <div class="closing__quote reveal">
+          <svg class="closing__mark" viewBox="0 0 24 24" width="42" height="42" fill="currentColor" aria-hidden="true">
+            <path d="M9.5 5C6.5 6.2 4.5 8.7 4.5 12v7h7v-7H7.8c0-2.2 1-3.6 3-4.4L9.5 5Zm9 0c-3 1.2-5 3.7-5 7v7h7v-7h-3.7c0-2.2 1-3.6 3-4.4L18.5 5Z"/>
+          </svg>
+          <p class="closing__text">&ldquo;Cinta bukan tentang menemukan seseorang yang sempurna, melainkan memilih untuk tetap bersama, saling melengkapi, dan bertumbuh dalam setiap musim kehidupan. Terima kasih telah menjadi bagian dari kisah kami.&rdquo;</p>
+          <p class="closing__sign">Risa &amp; Daffa</p>
+          <span class="closing__ornament" aria-hidden="true">
+            <span></span>
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 21c0-6 3-9 8-9-1 6-4 9-8 9Z"></path>
+              <path d="M12 21c0-6-3-9-8-9 1 6 4 9 8 9Z"></path>
+              <path d="M12 21V9"></path>
+            </svg>
+            <span></span>
+          </span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============================================================= -->
+  <!-- FOOTER                                                        -->
+  <!-- ============================================================= -->
+  <footer class="footer">
+    <p class="footer__monogram">R &amp; D</p>
+    <p class="footer__credit">Website by <strong>Connvel Team</strong></p>
+  </footer>
+
+  <!-- ============================================================= -->
+  <!-- LIGHTBOX                                                      -->
+  <!-- ============================================================= -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Pratinjau foto galeri">
+    <button type="button" class="lightbox__close" aria-label="Tutup pratinjau">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"></path></svg>
+    </button>
+    <button type="button" class="lightbox__nav lightbox__nav--prev" aria-label="Foto sebelumnya">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"></path></svg>
+    </button>
+    <figure class="lightbox__figure">
+      <div class="lightbox__stage" id="lightboxStage"></div>
+      <figcaption class="lightbox__footer">
+        <span class="lightbox__caption" id="lightboxCaption"></span>
+        <span class="lightbox__counter" id="lightboxCounter"></span>
+      </figcaption>
+    </figure>
+    <button type="button" class="lightbox__nav lightbox__nav--next" aria-label="Foto berikutnya">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"></path></svg>
+    </button>
+  </div>
+
+  <!-- ============================================================= -->
+  <!-- TOAST                                                         -->
+  <!-- ============================================================= -->
+  <div class="toast" id="toast" role="status" aria-live="polite">
+    <svg class="toast__icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>
+    <span class="toast__text">Tersalin</span>
+  </div>
+
+  <!-- GSAP + ScrollTrigger -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <!-- Main script -->
+  <script src="assets/js/main.js"></script>
+
+  <!-- Safety net: if the intro script never completes, reveal the page gracefully -->
+  <script>
+    window.addEventListener("load", function () {
+      setTimeout(function () {
+        var b = document.body;
+        if (b && b.classList.contains("intro-pending")) {
+          b.classList.remove("intro-pending", "is-locked");
+          document.documentElement.classList.remove("is-locked");
+        }
+      }, 6000);
+    });
+  </script>
+
+  <noscript>
+    <style>
+      body.is-locked, body.intro-pending { overflow: auto !important; }
+      body.intro-pending .hero__layer,
+      body.intro-pending .intro-fade { opacity: 1 !important; transform: none !important; }
+    </style>
+  </noscript>
+</body>
+</html>

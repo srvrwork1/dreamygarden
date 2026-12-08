@@ -1,0 +1,704 @@
+/* =============================================================
+   Risa & Daffa — Wedding Invitation
+   main.js
+   -------------------------------------------------------------
+   1.  CONFIG (edit couple, dates, accounts & seed wishes here)
+   2.  Small utilities (toast, formatting)
+   3.  Guest name from URL (?to=)
+   4.  Intro timeline (GSAP) + scroll unlock
+   5.  Opening button + multi-layer parallax (ScrollTrigger)
+   6.  Countdown + "add to calendar" (.ics)
+   7.  Copy bank account
+   8.  Gallery lightbox
+   9.  RSVP form + dynamic wishes
+   10. Our Journey (pinned parallax)
+   11. Scroll reveal
+   ============================================================= */
+
+document.addEventListener("DOMContentLoaded", () => {
+  /* ===========================================================
+     1. CONFIG — customize the wedding data here
+     =========================================================== */
+
+  // Countdown targets the reception start time below.
+  const WEDDING = {
+    bride: { nick: "Risa", full: "Risa Amelia Putri" },
+    groom: { nick: "Daffa", full: "Daffa Ramadhan" },
+
+    // Times use ISO 8601 with the +07:00 (WIB) offset.
+    events: {
+      akad: {
+        title: "Akad Nikah Risa & Daffa",
+        start: "2026-12-20T08:00:00+07:00",
+        end: "2026-12-20T10:00:00+07:00",
+        location: "Masjid Agung Al-Azhar, Jl. Sisingamangaraja No. 1, Jakarta Selatan",
+        description: "Merupakan suatu kehormatan dan kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir."
+      },
+      resepsi: {
+        title: "Resepsi Pernikahan Risa & Daffa",
+        start: "2026-12-20T11:00:00+07:00",
+        end: "2026-12-20T14:00:00+07:00",
+        location: "The Grand Garden Ballroom, Jl. Kemang Raya No. 12, Jakarta Selatan",
+        description: "Merupakan suatu kehormatan dan kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir."
+      }
+    },
+
+    // Initial guest wishes shown in the RSVP list.
+    seedWishes: [
+      {
+        name: "Keluarga Hartono",
+        attend: "Hadir",
+        guests: 2,
+        message:
+          "Barakallahu lakuma wa baraka 'alaikuma wa jama'a bainakuma fii khair. Selamat menempuh hidup baru, semoga menjadi keluarga yang penuh berkah.",
+        date: new Date("2026-12-01T19:20:00+07:00")
+      },
+      {
+        name: "Nadia & Bagas",
+        attend: "Hadir",
+        guests: 2,
+        message:
+          "Selamat ya kalian! Semoga menjadi keluarga yang sakinah, mawaddah, warahmah. Sampai jumpa di hari bahagianya!",
+        date: new Date("2026-12-02T08:45:00+07:00")
+      },
+      {
+        name: "Tante Wulan",
+        attend: "Masih Ragu",
+        guests: 1,
+        message:
+          "Semoga hari besarnya lancar dan penuh berkah. InsyaAllah kami usahakan untuk hadir di acara resepsi.",
+        date: new Date("2026-12-03T13:10:00+07:00")
+      },
+      {
+        name: "Rio Pratama",
+        attend: "Tidak Hadir",
+        guests: 1,
+        message:
+          "Maaf belum bisa hadir, tetapi doa terbaik selalu menyertai kalian. Bahagia selalu sampai kapan pun!",
+        date: new Date("2026-12-04T21:05:00+07:00")
+      }
+    ]
+  };
+
+  /* ===========================================================
+     State & environment
+     =========================================================== */
+  const body = document.body;
+  const root = document.documentElement;
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const hasGSAP = typeof window.gsap !== "undefined";
+  const hasScrollTrigger = typeof window.ScrollTrigger !== "undefined";
+
+  // Keep the page locked while the intro is playing / before opening.
+  root.classList.add("is-locked");
+
+  if (hasGSAP && hasScrollTrigger) {
+    gsap.registerPlugin(ScrollTrigger);
+  }
+
+  /* ===========================================================
+     2. Utilities
+     =========================================================== */
+  const toastEl = document.getElementById("toast");
+  let toastTimer = null;
+
+  function showToast(message, type = "success") {
+    if (!toastEl) return;
+    toastEl.querySelector(".toast__text").textContent = message;
+    toastEl.dataset.type = type;
+    toastEl.classList.add("is-visible");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove("is-visible"), 2800);
+  }
+
+  function formatWishTime(date) {
+    try {
+      return new Intl.DateTimeFormat("id-ID", {
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit"
+      }).format(date);
+    } catch (e) {
+      return date.toLocaleString();
+    }
+  }
+
+  function fallbackCopy(value) {
+    const textarea = document.createElement("textarea");
+    textarea.value = value;
+    textarea.style.position = "fixed";
+    textarea.style.opacity = "0";
+    textarea.style.pointerEvents = "none";
+    body.appendChild(textarea);
+    textarea.focus();
+    textarea.select();
+    try {
+      document.execCommand("copy");
+    } catch (e) {
+      /* no-op */
+    }
+    textarea.remove();
+  }
+
+  /* ===========================================================
+     3. Guest name from URL query (?to=Nama+Tamu)
+     =========================================================== */
+  const guestParam = new URLSearchParams(window.location.search).get("to");
+  const guestName = (guestParam || "").trim().replace(/\+/g, " ") || "Tamu Undangan";
+
+  const heroGuest = document.getElementById("heroGuest");
+  if (heroGuest) heroGuest.textContent = guestName;
+
+  const rsvpName = document.getElementById("rsvpName");
+  if (rsvpName && guestName !== "Tamu Undangan") rsvpName.value = guestName;
+
+  /* ===========================================================
+     4. Intro timeline + fallback / reduced motion handling
+     =========================================================== */
+  if (!hasGSAP || reduceMotion) {
+    // No animation library (or user prefers reduced motion) — reveal the hero
+    // immediately, but keep the page locked until "Buka Undangan" is pressed.
+    body.classList.remove("intro-pending");
+  } else {
+    // Initial states for the layered hero.
+    gsap.set(".hero__layer--1", { scale: 1.25, opacity: 0 });
+    gsap.set(".hero__layer--2", { x: -100, opacity: 0 });
+    gsap.set(".hero__layer--3", { x: 100, opacity: 0 });
+    gsap.set(".hero__layer--4", { y: -100, opacity: 0 });
+    gsap.set(".hero__layer--5", { y: 100, opacity: 0 });
+    gsap.set(".intro-fade", { y: 30, opacity: 0 });
+
+    const intro = gsap.timeline({
+      defaults: { ease: "power3.out" },
+      delay: 0.25,
+      onComplete: () => body.classList.remove("intro-pending")
+    });
+
+    intro
+      // Layer 1 — background zoom-out
+      .to(".hero__layer--1", { scale: 1, opacity: 1, duration: 1.7, ease: "power2.out" })
+      // Layer 4 — hanging leaves from above
+      .to(".hero__layer--4", { y: 0, opacity: 1, duration: 1.1 }, "-=1.0")
+      // Layer 5 — foreground flowers from below
+      .to(".hero__layer--5", { y: 0, opacity: 1, duration: 1.1 }, "-=0.9")
+      // Layer 2 — plants from the left
+      .to(".hero__layer--2", { x: 0, opacity: 1, duration: 1.1 }, "-=0.95")
+      // Layer 3 — fountain from the right
+      .to(".hero__layer--3", { x: 0, opacity: 1, duration: 1.1 }, "-=0.95")
+      // Hero typography + gate card
+      .to(".intro-fade", { y: 0, opacity: 1, duration: 0.9, stagger: 0.12 }, "-=0.35");
+  }
+
+  /* ===========================================================
+     5. Opening button + multi-layer parallax
+     =========================================================== */
+  const openBtn = document.getElementById("openInvitation");
+  const gateCard = document.getElementById("gateCard");
+  const scrollHint = document.querySelector(".scroll-hint");
+  let parallaxBuilt = false;
+  let opened = false;
+
+  // Depth speeds — front layers move faster than the ones behind.
+  const PARALLAX_SPEEDS = { 1: 15, 2: 30, 3: 45, 4: 65, 5: 100 };
+
+  function buildParallax() {
+    if (parallaxBuilt || !hasGSAP || !hasScrollTrigger || reduceMotion) return;
+    parallaxBuilt = true;
+
+    document.querySelectorAll(".hero__layer").forEach((layer) => {
+      const speed = PARALLAX_SPEEDS[layer.dataset.depth] || 15;
+      gsap.to(layer, {
+        yPercent: speed,
+        ease: "none",
+        scrollTrigger: {
+          trigger: "#hero",
+          start: "top top",
+          end: "bottom top",
+          scrub: true,
+          invalidateOnRefresh: true
+        }
+      });
+    });
+  }
+
+  function scrollToCountdown() {
+    const target = document.getElementById("countdown");
+    if (!target) return;
+    const top = target.getBoundingClientRect().top + window.pageYOffset;
+    window.scrollTo({ top, behavior: reduceMotion ? "auto" : "smooth" });
+  }
+
+  function openInvitation() {
+    if (opened) return;
+    opened = true;
+
+    // Unlock scrolling.
+    root.classList.remove("is-locked");
+    body.classList.remove("is-locked");
+
+    // Fade out the gate card (and hint) elegantly.
+    if (hasGSAP && !reduceMotion) {
+      gsap.to(gateCard, {
+        opacity: 0,
+        y: -24,
+        duration: 0.55,
+        ease: "power2.in",
+        pointerEvents: "none"
+      });
+      if (scrollHint) gsap.to(scrollHint, { opacity: 0, duration: 0.4 });
+    } else if (gateCard) {
+      gateCard.style.display = "none";
+    }
+
+    buildParallax();
+
+    // Give the browser a tick to restore scrolling, then glide to countdown.
+    // (Do not call ScrollTrigger.refresh here — it would interrupt the smooth scroll.)
+    setTimeout(scrollToCountdown, 280);
+  }
+
+  if (openBtn) openBtn.addEventListener("click", openInvitation);
+
+  /* ===========================================================
+     6. Countdown + add to calendar
+     =========================================================== */
+  const cd = {
+    days: document.getElementById("cd-days"),
+    hours: document.getElementById("cd-hours"),
+    minutes: document.getElementById("cd-minutes"),
+    seconds: document.getElementById("cd-seconds")
+  };
+
+  const pad = (n) => String(n).padStart(2, "0");
+  const targetTime = new Date(WEDDING.events.resepsi.start).getTime();
+
+  function tickCountdown() {
+    let diff = targetTime - Date.now();
+    if (diff < 0) diff = 0;
+
+    const days = Math.floor(diff / 86400000);
+    const hours = Math.floor((diff % 86400000) / 3600000);
+    const minutes = Math.floor((diff % 3600000) / 60000);
+    const seconds = Math.floor((diff % 60000) / 1000);
+
+    if (cd.days) cd.days.textContent = pad(days);
+    if (cd.hours) cd.hours.textContent = pad(hours);
+    if (cd.minutes) cd.minutes.textContent = pad(minutes);
+    if (cd.seconds) cd.seconds.textContent = pad(seconds);
+  }
+
+  tickCountdown();
+  setInterval(tickCountdown, 1000);
+
+  function toICSDate(date) {
+    return date.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+  }
+
+  function icsEscape(str) {
+    return String(str)
+      .replace(/\\/g, "\\\\")
+      .replace(/\n/g, "\\n")
+      .replace(/,/g, "\\,")
+      .replace(/;/g, "\\;");
+  }
+
+  function downloadCalendar() {
+    const calEvents = [WEDDING.events.akad, WEDDING.events.resepsi];
+    const lines = [
+      "BEGIN:VCALENDAR",
+      "VERSION:2.0",
+      "PRODID:-//Connvel Team//Wedding Invitation//ID",
+      "CALSCALE:GREGORIAN",
+      "METHOD:PUBLISH"
+    ];
+
+    calEvents.forEach((ev, i) => {
+      lines.push(
+        "BEGIN:VEVENT",
+        "UID:risadaffa-" + i + "-" + Date.now() + "@connvel",
+        "DTSTAMP:" + toICSDate(new Date()),
+        "DTSTART:" + toICSDate(new Date(ev.start)),
+        "DTEND:" + toICSDate(new Date(ev.end)),
+        "SUMMARY:" + icsEscape(ev.title),
+        "LOCATION:" + icsEscape(ev.location),
+        "DESCRIPTION:" + icsEscape(ev.description),
+        "END:VEVENT"
+      );
+    });
+
+    lines.push("END:VCALENDAR");
+
+    const blob = new Blob([lines.join("\r\n")], { type: "text/calendar;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "risa-daffa-wedding.ics";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+
+    showToast("Acara berhasil disimpan ke kalender");
+  }
+
+  const addCalendarBtn = document.getElementById("addCalendar");
+  if (addCalendarBtn) addCalendarBtn.addEventListener("click", downloadCalendar);
+
+  /* ===========================================================
+     7. Copy bank account number
+     =========================================================== */
+  document.querySelectorAll("[data-copy]").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      const value = btn.dataset.copy;
+      const label = btn.querySelector("span");
+      const original = label ? label.textContent : "";
+
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(value);
+        } else {
+          fallbackCopy(value);
+        }
+      } catch (e) {
+        fallbackCopy(value);
+      }
+
+      if (label) label.textContent = "Tersalin!";
+      btn.classList.add("is-copied");
+      showToast("Nomor rekening berhasil disalin");
+
+      setTimeout(() => {
+        if (label) label.textContent = original;
+        btn.classList.remove("is-copied");
+      }, 1800);
+    });
+  });
+
+  /* ===========================================================
+     8. Gallery lightbox
+     =========================================================== */
+  const galleryItems = Array.from(document.querySelectorAll(".gallery__item"));
+  const lightbox = document.getElementById("lightbox");
+  const lightboxStage = document.getElementById("lightboxStage");
+  const lightboxCaption = document.getElementById("lightboxCaption");
+  const lightboxCounter = document.getElementById("lightboxCounter");
+  let currentPhoto = 0;
+  let lastFocused = null;
+
+  function renderLightbox(index) {
+    if (!galleryItems.length || !lightboxStage) return;
+    currentPhoto = (index + galleryItems.length) % galleryItems.length;
+    const item = galleryItems[currentPhoto];
+
+    lightboxStage.innerHTML = "";
+    lightboxStage.style.setProperty("--pos", item.dataset.pos || "center");
+    lightboxStage.style.setProperty("--zoom", item.dataset.zoom || "1");
+
+    const caption = item.dataset.caption || "";
+    const layers = [item.dataset.bg];
+    if (item.dataset.fg) layers.push(item.dataset.fg);
+
+    layers.forEach((src, i) => {
+      if (!src) return;
+      const img = document.createElement("img");
+      img.className = "lightbox__layer";
+      img.src = src;
+      img.alt = i === layers.length - 1 ? caption : "";
+      img.draggable = false;
+      lightboxStage.appendChild(img);
+    });
+
+    if (lightboxCaption) lightboxCaption.textContent = caption;
+    if (lightboxCounter) {
+      lightboxCounter.textContent = currentPhoto + 1 + " / " + galleryItems.length;
+    }
+  }
+
+  function openLightbox(index) {
+    if (!lightbox) return;
+    lastFocused = document.activeElement;
+    renderLightbox(index);
+    lightbox.classList.add("is-open");
+    body.classList.add("lightbox-open");
+    root.classList.add("lightbox-open");
+    const closeBtn = lightbox.querySelector(".lightbox__close");
+    if (closeBtn) closeBtn.focus();
+  }
+
+  function closeLightbox() {
+    if (!lightbox) return;
+    lightbox.classList.remove("is-open");
+    body.classList.remove("lightbox-open");
+    root.classList.remove("lightbox-open");
+    if (lastFocused && typeof lastFocused.focus === "function") {
+      lastFocused.focus();
+    }
+  }
+
+  function nextPhoto() {
+    renderLightbox(currentPhoto + 1);
+  }
+  function prevPhoto() {
+    renderLightbox(currentPhoto - 1);
+  }
+
+  galleryItems.forEach((item, i) => {
+    item.addEventListener("click", () => openLightbox(i));
+  });
+
+  if (lightbox) {
+    const closeBtn = lightbox.querySelector(".lightbox__close");
+    const prevBtn = lightbox.querySelector(".lightbox__nav--prev");
+    const nextBtn = lightbox.querySelector(".lightbox__nav--next");
+    if (closeBtn) closeBtn.addEventListener("click", closeLightbox);
+    if (prevBtn) prevBtn.addEventListener("click", prevPhoto);
+    if (nextBtn) nextBtn.addEventListener("click", nextPhoto);
+
+    lightbox.addEventListener("click", (e) => {
+      if (e.target === lightbox) closeLightbox();
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (!lightbox.classList.contains("is-open")) return;
+      if (e.key === "Escape") closeLightbox();
+      if (e.key === "ArrowRight") nextPhoto();
+      if (e.key === "ArrowLeft") prevPhoto();
+    });
+  }
+
+  /* ===========================================================
+     9. RSVP form + dynamic wishes
+     =========================================================== */
+  const wishesList = document.getElementById("wishesList");
+  const wishCount = document.getElementById("wishCount");
+  const rsvpForm = document.getElementById("rsvpForm");
+
+  const wishes = WEDDING.seedWishes
+    .map((w) => ({ ...w }))
+    .sort((a, b) => b.date - a.date);
+
+  function badgeClass(attend) {
+    if (attend === "Tidak Hadir") return "wish__badge--tidak";
+    if (attend === "Masih Ragu") return "wish__badge--ragu";
+    return "wish__badge--hadir";
+  }
+
+  function createWishElement(wish) {
+    const article = document.createElement("article");
+    article.className = "wish";
+
+    const head = document.createElement("div");
+    head.className = "wish__head";
+
+    const avatar = document.createElement("span");
+    avatar.className = "wish__avatar";
+    avatar.textContent = (wish.name || "?").trim().charAt(0).toUpperCase();
+
+    const meta = document.createElement("div");
+    meta.className = "wish__meta";
+
+    const nameline = document.createElement("p");
+    nameline.className = "wish__nameline";
+
+    const name = document.createElement("span");
+    name.className = "wish__name";
+    name.textContent = wish.name;
+
+    const badge = document.createElement("span");
+    badge.className = "wish__badge " + badgeClass(wish.attend);
+    badge.textContent = wish.attend;
+
+    nameline.append(name, badge);
+
+    const time = document.createElement("p");
+    time.className = "wish__time";
+    time.textContent = formatWishTime(wish.date);
+
+    meta.append(nameline, time);
+    head.append(avatar, meta);
+
+    const text = document.createElement("p");
+    text.className = "wish__text";
+    text.textContent = wish.message;
+
+    article.append(head, text);
+    return article;
+  }
+
+  function renderWishes() {
+    if (!wishesList) return;
+    wishesList.innerHTML = "";
+    wishes.forEach((wish) => wishesList.appendChild(createWishElement(wish)));
+    if (wishCount) wishCount.textContent = String(wishes.length);
+  }
+
+  renderWishes();
+
+  if (rsvpForm) {
+    rsvpForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+
+      const nameInput = document.getElementById("rsvpName");
+      const attendInput = document.getElementById("rsvpAttend");
+      const guestsInput = document.getElementById("rsvpGuests");
+      const messageInput = document.getElementById("rsvpMessage");
+
+      const name = nameInput ? nameInput.value.trim() : "";
+      const message = messageInput ? messageInput.value.trim() : "";
+      const attend = attendInput ? attendInput.value : "Hadir";
+      const guests = guestsInput ? guestsInput.value : "1";
+
+      if (!name || !message) {
+        showToast("Mohon lengkapi nama dan ucapan doa Anda", "error");
+        if (hasGSAP && !reduceMotion) {
+          gsap.fromTo(
+            rsvpForm,
+            { x: -6 },
+            { x: 0, duration: 0.45, ease: "elastic.out(1, 0.35)" }
+          );
+        }
+        if (!name && nameInput) nameInput.focus();
+        else if (!message && messageInput) messageInput.focus();
+        return;
+      }
+
+      const wish = {
+        name: name,
+        attend: attend,
+        guests: Number(guests) || 1,
+        message: message,
+        date: new Date()
+      };
+
+      wishes.unshift(wish);
+      wishes.sort((a, b) => b.date - a.date);
+      renderWishes();
+
+      rsvpForm.reset();
+      if (guestName !== "Tamu Undangan" && nameInput) nameInput.value = guestName;
+
+      if (wishesList) wishesList.scrollTop = 0;
+      showToast("Terima kasih, ucapan & doa Anda sudah terkirim");
+
+      if (hasGSAP && !reduceMotion && wishesList && wishesList.firstElementChild) {
+        gsap.from(wishesList.firstElementChild, {
+          y: -14,
+          opacity: 0,
+          duration: 0.5,
+          ease: "power2.out"
+        });
+      }
+    });
+  }
+
+  /* ===========================================================
+     10. Our Journey — pinned full-bleed parallax zoom-out
+     =========================================================== */
+  function initJourney() {
+    const section = document.getElementById("journey");
+    if (!section) return;
+
+    const stage = section.querySelector(".journey__stage");
+    const layers = [1, 2, 3, 4].map((n) => section.querySelector(".journey__layer--" + n));
+    const intro = section.querySelector(".journey__intro-inner");
+    const phases = Array.from(section.querySelectorAll(".journey__phase-inner"));
+
+    // Static fallback: no animation engine, missing markup, or user prefers
+    // reduced motion. Everything is shown stacked with the base background.
+    const fallback = () => section.classList.add("journey--static");
+    if (!hasGSAP || !hasScrollTrigger || reduceMotion) return fallback();
+    if (!stage || layers.some((l) => !l) || !intro || phases.length !== 4) return fallback();
+
+    // Initial states (layers start enlarged; statue/pavilion/garden hidden).
+    gsap.set(layers[0], { scale: 1.45, opacity: 1 });
+    gsap.set(layers[1], { scale: 1.65, opacity: 0 });
+    gsap.set(layers[2], { scale: 1.8, opacity: 0 });
+    gsap.set(layers[3], { scale: 2.6, opacity: 0 });
+    gsap.set(intro, { scale: 1, opacity: 1, y: 0 });
+    gsap.set(phases, { scale: 1.12, opacity: 0, y: 20 });
+
+    const tl = gsap.timeline({
+      defaults: { ease: "none" },
+      scrollTrigger: {
+        trigger: section,
+        start: "top top",
+        end: "+=400%",
+        pin: true,
+        scrub: 1.2,
+        anticipatePin: 1,
+        invalidateOnRefresh: true
+      }
+    });
+
+    // Timeline positions are on a scrubbed 0–100 scale.
+    // Intro clears first, before the first chapter appears.
+    tl.to(intro, { opacity: 0, scale: 0.98, y: -18, duration: 7, ease: "power1.in" }, 0);
+
+    // Background keeps pulling back through the whole journey.
+    tl.to(layers[0], { scale: 1.15, duration: 28 }, 0)
+      .to(layers[0], { scale: 1.08, duration: 22 }, 28)
+      .to(layers[0], { scale: 1.03, duration: 20 }, 50)
+      .to(layers[0], { scale: 1, duration: 24 }, 70);
+
+    // Statue emerges behind the first chapter.
+    tl.to(layers[1], { opacity: 1, duration: 6 }, 28)
+      .to(layers[1], { scale: 1.05, duration: 22, ease: "power1.out" }, 28)
+      .to(layers[1], { scale: 1, duration: 20, ease: "power1.out" }, 50);
+
+    // Pavilion arrives.
+    tl.to(layers[2], { opacity: 1, duration: 7 }, 50)
+      .to(layers[2], { scale: 1, duration: 18, ease: "power1.out" }, 50);
+
+    // Garden blooms in for the final reveal.
+    tl.to(layers[3], { opacity: 1, duration: 10 }, 72)
+      .to(layers[3], { scale: 1, duration: 24, ease: "power1.out" }, 72);
+
+    // Chapter 1 — 2019
+    tl.to(phases[0], { opacity: 1, scale: 1, y: 0, duration: 6, ease: "power2.out" }, 8)
+      .to(phases[0], { opacity: 0, scale: 0.98, y: -18, duration: 5, ease: "power1.in" }, 25);
+
+    // Chapter 2 — 2021
+    tl.to(phases[1], { opacity: 1, scale: 1, y: 0, duration: 6, ease: "power2.out" }, 32)
+      .to(phases[1], { opacity: 0, scale: 0.98, y: -18, duration: 5, ease: "power1.in" }, 48);
+
+    // Chapter 3 — 2024
+    tl.to(phases[2], { opacity: 1, scale: 1, y: 0, duration: 6, ease: "power2.out" }, 54)
+      .to(phases[2], { opacity: 0, scale: 0.98, y: -18, duration: 5, ease: "power1.in" }, 70);
+
+    // Chapter 4 — 2026 — stays for the final beat.
+    tl.to(phases[3], { opacity: 1, scale: 1, y: 0, duration: 8, ease: "power2.out" }, 78);
+
+    // Anchor the timeline to a clean 100-unit duration.
+    tl.to({}, { duration: 0.001 }, 100);
+  }
+
+  /* ===========================================================
+     11. Scroll reveal for sections
+     =========================================================== */
+  function initReveal() {
+    if (!hasGSAP || !hasScrollTrigger || reduceMotion) return;
+    gsap.utils.toArray(".reveal").forEach((el) => {
+      gsap.from(el, {
+        y: 38,
+        opacity: 0,
+        duration: 1,
+        ease: "power3.out",
+        scrollTrigger: {
+          trigger: el,
+          start: "top 88%",
+          once: true
+        }
+      });
+    });
+  }
+
+  initJourney();
+  initReveal();
+
+  // Recalculate trigger positions once all images have loaded.
+  window.addEventListener("load", () => {
+    if (hasScrollTrigger) ScrollTrigger.refresh();
+  });
+});
