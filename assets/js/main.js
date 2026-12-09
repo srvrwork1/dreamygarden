@@ -735,21 +735,23 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!hasGSAP || !hasScrollTrigger || reduceMotion) return fallback();
     if (!stage || layers.some((l) => !l) || !intro || phases.length !== 4) return fallback();
 
-    // Initial states (layers start enlarged; statue/pavilion/garden hidden).
-    gsap.set(layers[0], { scale: 1.45, opacity: 1 });
-    gsap.set(layers[1], { scale: 1.65, opacity: 0 });
-    gsap.set(layers[2], { scale: 1.8, opacity: 0 });
-    gsap.set(layers[3], { scale: 2.6, opacity: 0 });
-    gsap.set(intro, { scale: 1, opacity: 1, y: 0 });
-    gsap.set(phases, { scale: 1.12, opacity: 0, y: 20 });
+    // Initial states (enlarged). End scale stays >= 1.02 to prevent edge seams.
+    gsap.set(layers[0], { scale: 1.35, opacity: 1, force3D: true, rotation: 0.01 });
+    gsap.set(layers[1], { scale: 1.5, opacity: 0, force3D: true, rotation: 0.01 });
+    gsap.set(layers[2], { scale: 1.65, opacity: 0, force3D: true, rotation: 0.01 });
+    gsap.set(layers[3], { scale: 2.1, opacity: 0, force3D: true, rotation: 0.01 });
+    gsap.set(intro, { scale: 1, opacity: 1, y: 0, force3D: true });
+    gsap.set(phases, { scale: 1.08, opacity: 0, y: 20, force3D: true });
 
+    // Pin only the stage (100vh). Outer section has no fixed height; pinSpacing handles scroll room.
     const tl = gsap.timeline({
       defaults: { ease: "none" },
       scrollTrigger: {
         trigger: section,
         start: "top top",
-        end: "+=400%",
-        pin: true,
+        end: "+=360%",
+        pin: stage,
+        pinSpacing: true,
         scrub: 1.2,
         anticipatePin: 1,
         invalidateOnRefresh: true
@@ -760,24 +762,24 @@ document.addEventListener("DOMContentLoaded", () => {
     // Intro clears first, before the first chapter appears.
     tl.to(intro, { opacity: 0, scale: 0.98, y: -18, duration: 7, ease: "power1.in" }, 0);
 
-    // Background keeps pulling back through the whole journey.
+    // Background keeps pulling back through the whole journey (end scale >= 1.02 to prevent edge seam).
     tl.to(layers[0], { scale: 1.15, duration: 28 }, 0)
       .to(layers[0], { scale: 1.08, duration: 22 }, 28)
-      .to(layers[0], { scale: 1.03, duration: 20 }, 50)
-      .to(layers[0], { scale: 1, duration: 24 }, 70);
+      .to(layers[0], { scale: 1.04, duration: 20 }, 50)
+      .to(layers[0], { scale: 1.02, duration: 24 }, 70);
 
     // Statue emerges behind the first chapter.
     tl.to(layers[1], { opacity: 1, duration: 6 }, 28)
-      .to(layers[1], { scale: 1.05, duration: 22, ease: "power1.out" }, 28)
-      .to(layers[1], { scale: 1, duration: 20, ease: "power1.out" }, 50);
+      .to(layers[1], { scale: 1.08, duration: 22, ease: "power1.out" }, 28)
+      .to(layers[1], { scale: 1.02, duration: 20, ease: "power1.out" }, 50);
 
     // Pavilion arrives.
     tl.to(layers[2], { opacity: 1, duration: 7 }, 50)
-      .to(layers[2], { scale: 1, duration: 18, ease: "power1.out" }, 50);
+      .to(layers[2], { scale: 1.02, duration: 18, ease: "power1.out" }, 50);
 
     // Garden blooms in for the final reveal.
     tl.to(layers[3], { opacity: 1, duration: 10 }, 72)
-      .to(layers[3], { scale: 1, duration: 24, ease: "power1.out" }, 72);
+      .to(layers[3], { scale: 1.02, duration: 24, ease: "power1.out" }, 72);
 
     // Chapter 1 â€” 2019
     tl.to(phases[0], { opacity: 1, scale: 1, y: 0, duration: 6, ease: "power2.out" }, 8)

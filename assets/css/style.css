@@ -430,7 +430,7 @@ body.intro-pending .intro-fade {
 .hero__scrim {
   position: absolute;
   inset: 0;
-  z-index: 6;
+  z-index: 2; /* behind hero text (3) but over background */
   pointer-events: none;
   background:
     radial-gradient(ellipse at 50% 42%, rgba(20, 30, 24, 0.14), transparent 58%),
@@ -471,8 +471,9 @@ body.intro-pending .intro-fade {
 .hero__content {
   position: relative;
   z-index: 3; /* middle layer: strictly behind bungarumput (4) and daunranting (5) */
-  width: min(440px, 90vw);
+  width: min(520px, 92vw);
   padding: 4.5rem 0 3rem;
+  margin-top: -7vh; /* lift composition slightly upward */
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -486,9 +487,9 @@ body.intro-pending .intro-fade {
 
 .hero__eyebrow {
   margin: 0;
-  font-size: 0.72rem;
+  font-size: clamp(0.74rem, 1.2vw, 0.9rem);
   font-weight: 400;
-  letter-spacing: 0.55em;
+  letter-spacing: 0.58em;
   text-transform: uppercase;
   color: rgba(255, 255, 255, 0.96);
   text-shadow: 0 2px 18px rgba(25, 35, 28, 0.45), 0 1px 4px rgba(0, 0, 0, 0.25);
@@ -498,7 +499,7 @@ body.intro-pending .intro-fade {
   margin: 0.15rem 0 0;
   font-family: var(--serif);
   font-weight: 500;
-  font-size: clamp(3.2rem, 11vw, 5.4rem);
+  font-size: clamp(4.2rem, 13vw, 7rem);
   line-height: 1;
   letter-spacing: 0.06em;
   color: #fff;
@@ -517,16 +518,16 @@ body.intro-pending .intro-fade {
 .hero__names {
   margin: 0.25rem 0 0;
   font-family: var(--serif);
-  font-size: clamp(1.4rem, 4.6vw, 2.15rem);
+  font-size: clamp(1.8rem, 5.8vw, 2.85rem);
   letter-spacing: 0.08em;
   color: #fff;
   text-shadow: 0 2px 18px rgba(25, 35, 28, 0.45), 0 1px 4px rgba(0, 0, 0, 0.25);
 }
 
 .hero__date {
-  margin: 0.75rem 0 0;
-  font-size: 0.7rem;
-  letter-spacing: 0.42em;
+  margin: 0.85rem 0 0;
+  font-size: clamp(0.74rem, 1.1vw, 0.9rem);
+  letter-spacing: 0.44em;
   text-transform: uppercase;
   color: rgba(255, 255, 255, 0.96);
   text-shadow: 0 2px 18px rgba(25, 35, 28, 0.45), 0 1px 4px rgba(0, 0, 0, 0.25);
@@ -901,21 +902,21 @@ body.intro-pending .intro-fade {
   line-height: 1.6;
 }
 
-/* ---------- 7. Our Journey — full-bleed parallax zoom-out ---------- */
+/* ---------- 7. Our Journey ? full-bleed parallax zoom-out ---------- */
 .journey {
   position: relative;
   width: 100%;
-  height: 100vh;
-  height: 100svh;
-  overflow: hidden;
-  background: #2f3e34; /* fallback only — layers cover the whole screen */
+  height: auto;
+  overflow: clip;
+  background: #2f3e34; /* fallback only ? layers cover the whole screen */
   isolation: isolate;
 }
 
 .journey__stage {
   position: relative;
   width: 100%;
-  height: 100%;
+  height: 100vh;
+  height: 100svh;
   overflow: hidden;
 }
 
@@ -932,12 +933,15 @@ body.intro-pending .intro-fade {
   inset: 0;
   width: 100%;
   height: 100%;
+  min-width: 100%;
+  min-height: 100%;
   object-fit: cover;
   object-position: center center;
   transform-origin: center center;
   pointer-events: none;
   will-change: transform, opacity;
   backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
   -webkit-user-select: none;
   user-select: none;
 }
@@ -953,8 +957,8 @@ body.intro-pending .intro-fade {
   z-index: 5;
   pointer-events: none;
   background:
-    radial-gradient(ellipse 62% 48% at 50% 62%, rgba(14, 22, 17, 0.6) 0%, rgba(14, 22, 17, 0.24) 46%, rgba(14, 22, 17, 0) 72%),
-    linear-gradient(180deg, rgba(14, 22, 17, 0.5) 0%, rgba(14, 22, 17, 0.08) 22%, rgba(14, 22, 17, 0) 46%, rgba(14, 22, 17, 0.5) 100%);
+    radial-gradient(ellipse 62% 50% at 50% 60%, rgba(20, 30, 24, 0.52) 0%, rgba(20, 30, 24, 0.2) 46%, rgba(20, 30, 24, 0) 72%),
+    linear-gradient(180deg, rgba(14, 22, 17, 0.48) 0%, rgba(14, 22, 17, 0.08) 22%, rgba(14, 22, 17, 0) 46%, rgba(14, 22, 17, 0.45) 100%);
 }
 
 .journey__content {
@@ -977,6 +981,19 @@ body.intro-pending .intro-fade {
 .journey__intro-inner {
   will-change: transform, opacity;
   transform-origin: center center;
+  position: relative;
+}
+.journey__intro-inner::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(760px, 92vw);
+  height: 130%;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(ellipse at center, rgba(20, 30, 24, 0.52) 0%, rgba(20, 30, 24, 0.18) 42%, transparent 72%);
+  pointer-events: none;
+  z-index: -1;
 }
 
 .journey__title {
@@ -987,7 +1004,7 @@ body.intro-pending .intro-fade {
   line-height: 1.06;
   letter-spacing: 0.01em;
   color: #F5F2EB;
-  text-shadow: 0 4px 34px rgba(8, 14, 10, 0.8), 0 1px 4px rgba(8, 14, 10, 0.6);
+  text-shadow: 0 2px 18px rgba(15, 22, 18, 0.75), 0 1px 4px rgba(0, 0, 0, 0.55);
 }
 
 .journey__sub {
@@ -996,8 +1013,8 @@ body.intro-pending .intro-fade {
   font-size: clamp(0.92rem, 1.6vw, 1.05rem);
   font-weight: 300;
   line-height: 1.85;
-  color: rgba(245, 242, 235, 0.9);
-  text-shadow: 0 2px 22px rgba(8, 14, 10, 0.8);
+  color: #F5F2EB;
+  text-shadow: 0 2px 18px rgba(15, 22, 18, 0.75), 0 1px 4px rgba(0, 0, 0, 0.55);
 }
 
 .journey__phases {
@@ -1017,6 +1034,19 @@ body.intro-pending .intro-fade {
   opacity: 0;
   will-change: transform, opacity;
   transform-origin: center center;
+  position: relative;
+}
+.journey__phase-inner::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 52%;
+  width: min(760px, 96vw);
+  height: 150%;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(ellipse at center, rgba(20, 30, 24, 0.52) 0%, rgba(20, 30, 24, 0.2) 40%, transparent 72%);
+  pointer-events: none;
+  z-index: -1;
 }
 
 .journey__year {
@@ -1027,7 +1057,7 @@ body.intro-pending .intro-fade {
   letter-spacing: 0.42em;
   text-transform: uppercase;
   color: #C8A96A;
-  text-shadow: 0 2px 18px rgba(8, 14, 10, 0.8);
+  text-shadow: 0 2px 18px rgba(15, 22, 18, 0.75), 0 1px 4px rgba(0, 0, 0, 0.55);
 }
 
 .journey__phase-title {
@@ -1037,7 +1067,7 @@ body.intro-pending .intro-fade {
   font-size: clamp(2rem, 5.4vw, 3.4rem);
   line-height: 1.08;
   color: #F5F2EB;
-  text-shadow: 0 4px 32px rgba(8, 14, 10, 0.82), 0 1px 4px rgba(8, 14, 10, 0.6);
+  text-shadow: 0 2px 18px rgba(15, 22, 18, 0.75), 0 1px 4px rgba(0, 0, 0, 0.55);
 }
 
 .journey__phase-text {
@@ -1046,8 +1076,8 @@ body.intro-pending .intro-fade {
   font-size: clamp(0.95rem, 2.2vw, 1.06rem);
   font-weight: 300;
   line-height: 1.85;
-  color: rgba(245, 242, 235, 0.9);
-  text-shadow: 0 2px 20px rgba(8, 14, 10, 0.85);
+  color: #F5F2EB;
+  text-shadow: 0 2px 18px rgba(15, 22, 18, 0.75), 0 1px 4px rgba(0, 0, 0, 0.55);
 }
 
 /* Static, accessible fallback (no GSAP / reduced motion) */
