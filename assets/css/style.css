@@ -325,7 +325,7 @@ body.intro-pending .intro-fade {
 .hero__layers {
   position: absolute;
   inset: 0;
-  z-index: 0;
+  /* no z-index: children participate in hero stacking context so text (z:3) can sit behind bungarumput (z:4) */
   overflow: hidden;
 }
 
@@ -354,14 +354,16 @@ body.intro-pending .intro-fade {
 .hero__layer--4 { z-index: 4; } /* bungarumput */
 .hero__layer--5 { z-index: 5; } /* daunranting */
 
-/* Buffer so background can move down without revealing a top gap */
+/* Buffer + overscan so no dark edge appears at corners during parallax */
 .hero__layer--bg {
   top: -10%;
-  left: 0;
-  right: 0;
+  left: -6%;
+  right: auto;
   bottom: auto;
-  width: 100%;
+  width: 112%;
+  min-width: 112%;
   height: 120%;
+  min-height: 120%;
   object-fit: cover;
   object-position: center 45%;
   transform-origin: center center;
@@ -435,22 +437,16 @@ body.intro-pending .intro-fade {
     linear-gradient(180deg, rgba(20, 30, 24, 0.36) 0%, transparent 26%, transparent 54%, rgba(20, 30, 24, 0.20) 100%);
 }
 
-/* Soft blend into the next "Save the Date" section (prevents hard cut) */
+/* Soft blend into the next "SAVE THE DATE" section (exact ivory match) */
 .hero__blend {
   position: absolute;
   left: 0;
   right: 0;
   bottom: 0;
-  height: 120px;
+  height: 140px;
   z-index: 6;
   pointer-events: none;
-  background: linear-gradient(
-    to bottom,
-    rgba(250, 247, 242, 0) 0%,
-    rgba(250, 247, 242, 0.16) 35%,
-    rgba(250, 247, 242, 0.62) 72%,
-    var(--ivory) 100%
-  );
+  background: linear-gradient(to top, var(--ivory) 15%, rgba(250, 247, 242, 0) 100%);
 }
 
 /* Ambient sun particles */
@@ -474,7 +470,7 @@ body.intro-pending .intro-fade {
 
 .hero__content {
   position: relative;
-  z-index: 8;
+  z-index: 3; /* middle layer: strictly behind bungarumput (4) and daunranting (5) */
   width: min(440px, 90vw);
   padding: 4.5rem 0 3rem;
   display: flex;
@@ -482,6 +478,10 @@ body.intro-pending .intro-fade {
   align-items: center;
   text-align: center;
   color: #fff;
+  will-change: transform, opacity;
+  transform: translate3d(0, 0, 0);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
 }
 
 .hero__eyebrow {
@@ -490,8 +490,8 @@ body.intro-pending .intro-fade {
   font-weight: 400;
   letter-spacing: 0.55em;
   text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.9);
-  text-shadow: 0 2px 16px rgba(0, 0, 0, 0.45);
+  color: rgba(255, 255, 255, 0.96);
+  text-shadow: 0 2px 18px rgba(25, 35, 28, 0.45), 0 1px 4px rgba(0, 0, 0, 0.25);
 }
 
 .hero__monogram {
@@ -502,7 +502,7 @@ body.intro-pending .intro-fade {
   line-height: 1;
   letter-spacing: 0.06em;
   color: #fff;
-  text-shadow: 0 8px 34px rgba(0, 0, 0, 0.45);
+  text-shadow: 0 2px 18px rgba(25, 35, 28, 0.45), 0 1px 4px rgba(0, 0, 0, 0.25);
 }
 .hero__monogram span {
   display: inline-block;
@@ -511,6 +511,7 @@ body.intro-pending .intro-fade {
   font-size: 0.52em;
   vertical-align: middle;
   color: var(--gold-soft);
+  text-shadow: 0 2px 18px rgba(25, 35, 28, 0.45), 0 1px 4px rgba(0, 0, 0, 0.25);
 }
 
 .hero__names {
@@ -519,7 +520,7 @@ body.intro-pending .intro-fade {
   font-size: clamp(1.4rem, 4.6vw, 2.15rem);
   letter-spacing: 0.08em;
   color: #fff;
-  text-shadow: 0 3px 22px rgba(0, 0, 0, 0.45);
+  text-shadow: 0 2px 18px rgba(25, 35, 28, 0.45), 0 1px 4px rgba(0, 0, 0, 0.25);
 }
 
 .hero__date {
@@ -527,8 +528,21 @@ body.intro-pending .intro-fade {
   font-size: 0.7rem;
   letter-spacing: 0.42em;
   text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.9);
-  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.4);
+  color: rgba(255, 255, 255, 0.96);
+  text-shadow: 0 2px 18px rgba(25, 35, 28, 0.45), 0 1px 4px rgba(0, 0, 0, 0.25);
+}
+
+.hero__gate {
+  position: absolute;
+  left: 50%;
+  bottom: clamp(4.2rem, 9vh, 6.2rem);
+  transform: translateX(-50%);
+  z-index: 8; /* keep CTA clickable above front layers */
+  width: min(440px, 90vw);
+  pointer-events: none;
+}
+.hero__gate .gate-card {
+  pointer-events: auto;
 }
 
 .gate-card {

@@ -162,9 +162,10 @@ document.addEventListener("DOMContentLoaded", () => {
   const heroLayers = {
     bg: hero ? hero.querySelector(".hero__layer--bg") : null,
     tanaman: hero ? hero.querySelector(".hero__layer--tanaman") : null,
-    airmancur: hero ? hero.querySelector(".fountain-layer-wrapper") : null, // wrapper moves; image inside stays natural
+    airmancur: hero ? hero.querySelector(".fountain-layer-wrapper") || hero.querySelector(".hero__layer--airmancur") : null,
     bungarumput: hero ? hero.querySelector(".hero__layer--bungarumput") : null,
-    daunranting: hero ? hero.querySelector(".hero__layer--daunranting") : null
+    daunranting: hero ? hero.querySelector(".hero__layer--daunranting") : null,
+    text: hero ? hero.querySelector("#heroTextLayer") || hero.querySelector(".hero__content") : null
   };
 
   function createHeroParticles() {
@@ -201,7 +202,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
       gsap.context(() => {
         // Intro states -> land on the exact parallax "start" layout (no floating bases at scroll=0)
-        if (heroLayers.bg) gsap.set(heroLayers.bg, { yPercent: 0, scale: 1.15, opacity: 0, force3D: true, rotation: 0.01 });
+        if (heroLayers.bg) gsap.set(heroLayers.bg, { yPercent: 0, scale: 1.18, opacity: 0, force3D: true, rotation: 0.01 });
         if (heroLayers.tanaman) gsap.set(heroLayers.tanaman, { xPercent: -6, yPercent: 8, scale: 1, opacity: 0, force3D: true, rotation: 0.01 });
         if (heroLayers.airmancur) gsap.set(heroLayers.airmancur, { xPercent: 6, yPercent: 5, opacity: 0, force3D: true, rotation: 0.01 });
         if (heroLayers.bungarumput) gsap.set(heroLayers.bungarumput, { yPercent: 4, scale: 1, opacity: 0, force3D: true, rotation: 0.01 });
@@ -298,11 +299,11 @@ document.addEventListener("DOMContentLoaded", () => {
         }
       });
 
-      // Background: moves DOWN very slowly (farthest). Buffer prevents top gap.
+      // Background: moves DOWN very slowly (farthest). Oversized so no dark edge ever shows.
       if (heroLayers.bg) {
         tl.fromTo(heroLayers.bg,
-          { yPercent: 0, scale: 1.15, force3D: true, rotation: 0.01 },
-          { yPercent: 5, scale: 1.15, force3D: true, rotation: 0.01 },
+          { yPercent: 0, scale: 1.18, force3D: true, rotation: 0.01 },
+          { yPercent: 5, scale: 1.14, force3D: true, rotation: 0.01 },
           0
         );
       }
@@ -323,12 +324,12 @@ document.addEventListener("DOMContentLoaded", () => {
         );
       }
 
-      // Front layers: move UP faster (but still graceful), covering middle bases as scroll progresses.
+      // Front layers: move UP faster, covering middle bases as scroll progresses.
       // Full-image layer (height:auto), bottom-anchored with bleed: moving up cannot expose bottom gap.
       if (heroLayers.bungarumput) {
         tl.fromTo(heroLayers.bungarumput,
           { yPercent: 0, scale: 1, force3D: true, rotation: 0.01 },
-          { yPercent: -10, scale: 1, force3D: true, rotation: 0.01 },
+          { yPercent: -15, scale: 1, force3D: true, rotation: 0.01 },
           0
         );
       }
@@ -336,6 +337,15 @@ document.addEventListener("DOMContentLoaded", () => {
         tl.fromTo(heroLayers.daunranting,
           { yPercent: 0, scale: 1, force3D: true, rotation: 0.01 },
           { yPercent: -18, scale: 1, force3D: true, rotation: 0.01 },
+          0
+        );
+      }
+
+      // Hero text (z-index 3, middle layer): sinks down behind bungarumput as it rises.
+      if (heroLayers.text) {
+        tl.fromTo(heroLayers.text,
+          { yPercent: 0, opacity: 1, force3D: true, rotation: 0.01 },
+          { yPercent: 35, opacity: 0.85, force3D: true, rotation: 0.01 },
           0
         );
       }
@@ -352,14 +362,19 @@ document.addEventListener("DOMContentLoaded", () => {
     root.classList.remove("is-locked");
     body.classList.remove("is-locked");
 
-    // Fade out the gate card (and hint) elegantly.
+    // Hide the gate immediately on click (no waiting for scroll).
     if (gateCard) gateCard.style.pointerEvents = "none";
     if (hasGSAP && !reduceMotion && gateCard) {
-      gsap.to(gateCard, { opacity: 0, y: -24, duration: 0.55, ease: "power2.in", onComplete: () => { gateCard.style.display = "none"; } });
-      if (scrollHint) gsap.to(scrollHint, { opacity: 0, duration: 0.4, onComplete: () => { scrollHint.style.display = "none"; } });
+      gsap.to(gateCard, { opacity: 0, scale: 0.96, duration: 0.5, ease: "power2.out", onComplete: () => { gateCard.style.display = "none"; } });
+      if (scrollHint) gsap.to(scrollHint, { opacity: 0, duration: 0.35, onComplete: () => { scrollHint.style.display = "none"; } });
     } else {
       if (gateCard) gateCard.style.display = "none";
       if (scrollHint) scrollHint.style.display = "none";
+    }
+
+    // Place hero text at its intended start position right away.
+    if (hasGSAP && !reduceMotion && heroLayers.text) {
+      gsap.to(heroLayers.text, { yPercent: 0, opacity: 1, duration: 0.6, ease: "power2.out", overwrite: "auto" });
     }
 
     // Build pinned parallax after unlock so user can scroll through it slowly.
