@@ -1,5 +1,5 @@
-/* =============================================================
-   Risa & Daffa — Wedding Invitation
+﻿/* =============================================================
+   Risa & Daffa â€” Wedding Invitation
    main.js
    -------------------------------------------------------------
    1.  CONFIG (edit couple, dates, accounts & seed wishes here)
@@ -17,7 +17,7 @@
 
 document.addEventListener("DOMContentLoaded", () => {
   /* ===========================================================
-     1. CONFIG — customize the wedding data here
+     1. CONFIG â€” customize the wedding data here
      =========================================================== */
 
   // Countdown targets the reception start time below.
@@ -155,44 +155,121 @@ document.addEventListener("DOMContentLoaded", () => {
   if (rsvpName && guestName !== "Tamu Undangan") rsvpName.value = guestName;
 
   /* ===========================================================
-     4. Intro timeline + fallback / reduced motion handling
+  /* ===========================================================
+     4. Hero: intro + ambient + scroll parallax (GSAP)
      =========================================================== */
-  if (!hasGSAP || reduceMotion) {
-    // No animation library (or user prefers reduced motion) — reveal the hero
-    // immediately, but keep the page locked until "Buka Undangan" is pressed.
-    body.classList.remove("intro-pending");
-  } else {
-    // Initial states for the layered hero.
-    gsap.set(".hero__layer--1", { scale: 1.25, opacity: 0 });
-    gsap.set(".hero__layer--2", { x: -100, opacity: 0 });
-    gsap.set(".hero__layer--3", { x: 100, opacity: 0 });
-    gsap.set(".hero__layer--4", { y: -100, opacity: 0 });
-    gsap.set(".hero__layer--5", { y: 100, opacity: 0 });
-    gsap.set(".intro-fade", { y: 30, opacity: 0 });
+  const hero = document.querySelector("#hero");
+  const heroLayers = {
+    bg: hero ? hero.querySelector(".hero__layer--bg") : null,
+    tanaman: hero ? hero.querySelector(".hero__layer--tanaman") : null,
+    airmancur: hero ? hero.querySelector(".hero__layer--airmancur") : null,
+    bungarumput: hero ? hero.querySelector(".hero__layer--bungarumput") : null,
+    daunranting: hero ? hero.querySelector(".hero__layer--daunranting") : null
+  };
 
-    const intro = gsap.timeline({
-      defaults: { ease: "power3.out" },
-      delay: 0.25,
-      onComplete: () => body.classList.remove("intro-pending")
-    });
-
-    intro
-      // Layer 1 — background zoom-out
-      .to(".hero__layer--1", { scale: 1, opacity: 1, duration: 1.7, ease: "power2.out" })
-      // Layer 4 — hanging leaves from above
-      .to(".hero__layer--4", { y: 0, opacity: 1, duration: 1.1 }, "-=1.0")
-      // Layer 5 — foreground flowers from below
-      .to(".hero__layer--5", { y: 0, opacity: 1, duration: 1.1 }, "-=0.9")
-      // Layer 2 — plants from the left
-      .to(".hero__layer--2", { x: 0, opacity: 1, duration: 1.1 }, "-=0.95")
-      // Layer 3 — fountain from the right
-      .to(".hero__layer--3", { x: 0, opacity: 1, duration: 1.1 }, "-=0.95")
-      // Hero typography + gate card
-      .to(".intro-fade", { y: 0, opacity: 1, duration: 0.9, stagger: 0.12 }, "-=0.35");
+  function createHeroParticles() {
+    const container = document.getElementById("heroParticles");
+    if (!container || container.childElementCount) return;
+    for (let i = 0; i < 15; i++) {
+      const p = document.createElement("span");
+      p.className = "hero__particle";
+      const size = 2 + Math.random() * 3.5;
+      p.style.width = size.toFixed(1) + "px";
+      p.style.height = size.toFixed(1) + "px";
+      p.style.left = (36 + Math.random() * 30).toFixed(2) + "%";
+      p.style.top = (18 + Math.random() * 42).toFixed(2) + "%";
+      container.appendChild(p);
+    }
   }
 
+  function revealHeroStatic() {
+    body.classList.remove("intro-pending");
+    if (hasGSAP) {
+      gsap.set(".hero__layer", { clearProps: "opacity,transform,scale,x,y,rotation,xPercent,yPercent" });
+      gsap.set(".intro-fade", { clearProps: "opacity,transform,x,y,yPercent" });
+    }
+  }
+
+  function initHeroMotion() {
+    if (!hasGSAP || !hero || reduceMotion) {
+      revealHeroStatic();
+      return;
+    }
+
+    try {
+      createHeroParticles();
+
+      gsap.context(() => {
+        // Intro states (only for layers that exist)
+        if (heroLayers.bg) gsap.set(heroLayers.bg, { scale: 1.28, yPercent: 0, opacity: 0, force3D: true });
+        if (heroLayers.tanaman) gsap.set(heroLayers.tanaman, { xPercent: -8, yPercent: 2, opacity: 0, force3D: true });
+        if (heroLayers.airmancur) gsap.set(heroLayers.airmancur, { xPercent: 8, yPercent: 2, opacity: 0, force3D: true });
+        if (heroLayers.bungarumput) gsap.set(heroLayers.bungarumput, { yPercent: 10, opacity: 0, force3D: true });
+        if (heroLayers.daunranting) gsap.set(heroLayers.daunranting, { yPercent: -10, opacity: 0, force3D: true });
+        gsap.set(".intro-fade", { y: 28, opacity: 0, force3D: true });
+
+        const intro = gsap.timeline({
+          defaults: { ease: "power3.out" },
+          delay: 0.2,
+          onComplete: () => body.classList.remove("intro-pending")
+        });
+
+        if (heroLayers.bg) intro.to(heroLayers.bg, { scale: 1.15, opacity: 1, duration: 1.8, ease: "power2.out" });
+        if (heroLayers.daunranting) intro.to(heroLayers.daunranting, { yPercent: 0, opacity: 1, duration: 1.1 }, "-=1.1");
+        if (heroLayers.bungarumput) intro.to(heroLayers.bungarumput, { yPercent: 0, opacity: 1, duration: 1.1 }, "-=0.95");
+        if (heroLayers.tanaman) intro.to(heroLayers.tanaman, { xPercent: 0, yPercent: 0, opacity: 1, duration: 1.1 }, "-=0.95");
+        if (heroLayers.airmancur) intro.to(heroLayers.airmancur, { xPercent: 0, yPercent: 0, opacity: 1, duration: 1.1 }, "-=0.95");
+        intro.to(".intro-fade", { y: 0, opacity: 1, duration: 0.9, stagger: 0.12 }, "-=0.4");
+
+        // Ambient idle (independent of scroll)
+        if (heroLayers.daunranting) {
+          gsap.to(heroLayers.daunranting, {
+            rotation: 1.2,
+            x: 6,
+            duration: 4.5,
+            ease: "sine.inOut",
+            repeat: -1,
+            yoyo: true,
+            transformOrigin: "50% 0%"
+          });
+        }
+        if (heroLayers.tanaman) {
+          gsap.to(heroLayers.tanaman, {
+            scale: 1.015,
+            duration: 5,
+            ease: "sine.inOut",
+            repeat: -1,
+            yoyo: true,
+            transformOrigin: "25% 75%"
+          });
+        }
+
+        // Sunlight particles
+        gsap.utils.toArray(".hero__particle").forEach((p, i) => {
+          const driftX = (Math.random() - 0.5) * 36;
+          const driftY = -18 - Math.random() * 34;
+          const dur = 6 + Math.random() * 6;
+          const delay = Math.random() * 4;
+          gsap.set(p, { x: 0, y: 0, opacity: 0.12 + Math.random() * 0.28, force3D: true });
+          gsap.to(p, { x: driftX, y: driftY, duration: dur, delay, ease: "sine.inOut", repeat: -1, yoyo: true });
+          gsap.to(p, { opacity: 0.08 + Math.random() * 0.18, duration: 2.8 + Math.random() * 2.4, delay: delay + i * 0.05, ease: "sine.inOut", repeat: -1, yoyo: true });
+        });
+      }, hero);
+
+      // Safety: if timeline stalls for any reason, don't trap the user.
+      setTimeout(() => {
+        if (body.classList.contains("intro-pending")) revealHeroStatic();
+      }, 3500);
+    } catch (e) {
+      revealHeroStatic();
+      console.warn("Hero animation fallback:", e);
+    }
+  }
+
+  initHeroMotion();
+
   /* ===========================================================
-     5. Opening button + multi-layer parallax
+     5. Opening button + scroll parallax
      =========================================================== */
   const openBtn = document.getElementById("openInvitation");
   const gateCard = document.getElementById("gateCard");
@@ -200,28 +277,51 @@ document.addEventListener("DOMContentLoaded", () => {
   let parallaxBuilt = false;
   let opened = false;
 
-  // Depth speeds — front layers move faster than the ones behind.
-  const PARALLAX_SPEEDS = { 1: 15, 2: 30, 3: 45, 4: 65, 5: 100 };
-
   function buildParallax() {
-    if (parallaxBuilt || !hasGSAP || !hasScrollTrigger || reduceMotion) return;
+    if (parallaxBuilt || !hasGSAP || !hasScrollTrigger || !hero || reduceMotion) return;
     parallaxBuilt = true;
 
-    document.querySelectorAll(".hero__layer").forEach((layer) => {
-      const speed = PARALLAX_SPEEDS[layer.dataset.depth] || 15;
-      gsap.to(layer, {
-        yPercent: speed,
-        ease: "none",
-        scrollTrigger: {
-          trigger: "#hero",
-          start: "top top",
-          end: "bottom top",
-          scrub: true,
-          invalidateOnRefresh: true
-        }
-      });
-    });
+    gsap.context(() => {
+      const base = { trigger: hero, start: "top top", end: "bottom top", scrub: 1.2, invalidateOnRefresh: true };
+
+      // Background: moves DOWN slowly (farthest), slight scale settle. Buffer prevents top gap.
+      if (heroLayers.bg) {
+        gsap.fromTo(heroLayers.bg,
+          { yPercent: 0, scale: 1.15 },
+          { yPercent: 12, scale: 1.08, ease: "none", force3D: true, immediateRender: false, scrollTrigger: base }
+        );
+      }
+
+      // Middle layers: move UP slowly with depth separation.
+      if (heroLayers.tanaman) {
+        gsap.fromTo(heroLayers.tanaman,
+          { yPercent: 0 },
+          { yPercent: -10, ease: "none", force3D: true, immediateRender: false, scrollTrigger: base }
+        );
+      }
+      if (heroLayers.airmancur) {
+        gsap.fromTo(heroLayers.airmancur,
+          { yPercent: 0 },
+          { yPercent: -14, ease: "none", force3D: true, immediateRender: false, scrollTrigger: base }
+        );
+      }
+
+      // Front layers: move UP faster + slight scale for near-camera feel.
+      if (heroLayers.bungarumput) {
+        gsap.fromTo(heroLayers.bungarumput,
+          { yPercent: 0, scale: 1 },
+          { yPercent: -22, scale: 1.06, ease: "none", force3D: true, immediateRender: false, scrollTrigger: base }
+        );
+      }
+      if (heroLayers.daunranting) {
+        gsap.fromTo(heroLayers.daunranting,
+          { yPercent: 0, scale: 1 },
+          { yPercent: -26, scale: 1.06, ease: "none", force3D: true, immediateRender: false, scrollTrigger: base }
+        );
+      }
+    }, hero);
   }
+
 
   function scrollToCountdown() {
     const target = document.getElementById("countdown");
@@ -234,30 +334,27 @@ document.addEventListener("DOMContentLoaded", () => {
     if (opened) return;
     opened = true;
 
-    // Unlock scrolling.
+    // Unlock scrolling (and ensure intro state never blocks interaction).
+    body.classList.remove("intro-pending");
     root.classList.remove("is-locked");
     body.classList.remove("is-locked");
 
     // Fade out the gate card (and hint) elegantly.
-    if (hasGSAP && !reduceMotion) {
-      gsap.to(gateCard, {
-        opacity: 0,
-        y: -24,
-        duration: 0.55,
-        ease: "power2.in",
-        pointerEvents: "none"
-      });
-      if (scrollHint) gsap.to(scrollHint, { opacity: 0, duration: 0.4 });
-    } else if (gateCard) {
-      gateCard.style.display = "none";
+    if (gateCard) gateCard.style.pointerEvents = "none";
+    if (hasGSAP && !reduceMotion && gateCard) {
+      gsap.to(gateCard, { opacity: 0, y: -24, duration: 0.55, ease: "power2.in", onComplete: () => { gateCard.style.display = "none"; } });
+      if (scrollHint) gsap.to(scrollHint, { opacity: 0, duration: 0.4, onComplete: () => { scrollHint.style.display = "none"; } });
+    } else {
+      if (gateCard) gateCard.style.display = "none";
+      if (scrollHint) scrollHint.style.display = "none";
     }
 
     buildParallax();
 
     // Give the browser a tick to restore scrolling, then glide to countdown.
-    // (Do not call ScrollTrigger.refresh here — it would interrupt the smooth scroll.)
-    setTimeout(scrollToCountdown, 280);
+    setTimeout(scrollToCountdown, 120);
   }
+
 
   if (openBtn) openBtn.addEventListener("click", openInvitation);
 
@@ -594,7 +691,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   /* ===========================================================
-     10. Our Journey — pinned full-bleed parallax zoom-out
+     10. Our Journey â€” pinned full-bleed parallax zoom-out
      =========================================================== */
   function initJourney() {
     const section = document.getElementById("journey");
@@ -632,7 +729,7 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     });
 
-    // Timeline positions are on a scrubbed 0–100 scale.
+    // Timeline positions are on a scrubbed 0â€“100 scale.
     // Intro clears first, before the first chapter appears.
     tl.to(intro, { opacity: 0, scale: 0.98, y: -18, duration: 7, ease: "power1.in" }, 0);
 
@@ -655,19 +752,19 @@ document.addEventListener("DOMContentLoaded", () => {
     tl.to(layers[3], { opacity: 1, duration: 10 }, 72)
       .to(layers[3], { scale: 1, duration: 24, ease: "power1.out" }, 72);
 
-    // Chapter 1 — 2019
+    // Chapter 1 â€” 2019
     tl.to(phases[0], { opacity: 1, scale: 1, y: 0, duration: 6, ease: "power2.out" }, 8)
       .to(phases[0], { opacity: 0, scale: 0.98, y: -18, duration: 5, ease: "power1.in" }, 25);
 
-    // Chapter 2 — 2021
+    // Chapter 2 â€” 2021
     tl.to(phases[1], { opacity: 1, scale: 1, y: 0, duration: 6, ease: "power2.out" }, 32)
       .to(phases[1], { opacity: 0, scale: 0.98, y: -18, duration: 5, ease: "power1.in" }, 48);
 
-    // Chapter 3 — 2024
+    // Chapter 3 â€” 2024
     tl.to(phases[2], { opacity: 1, scale: 1, y: 0, duration: 6, ease: "power2.out" }, 54)
       .to(phases[2], { opacity: 0, scale: 0.98, y: -18, duration: 5, ease: "power1.in" }, 70);
 
-    // Chapter 4 — 2026 — stays for the final beat.
+    // Chapter 4 â€” 2026 â€” stays for the final beat.
     tl.to(phases[3], { opacity: 1, scale: 1, y: 0, duration: 8, ease: "power2.out" }, 78);
 
     // Anchor the timeline to a clean 100-unit duration.
