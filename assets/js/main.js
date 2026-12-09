@@ -718,103 +718,122 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   /* ===========================================================
-     10. Our Journey â€” pinned full-bleed parallax zoom-out
+     10. Our Journey - timeline progress
      =========================================================== */
   function initJourney() {
-    const section = document.getElementById("our-journey") || document.getElementById("journey");
+    const section = document.getElementById("our-journey");
     if (!section) return;
+    const line = section.querySelector(".timeline__progress");
+    const items = Array.from(section.querySelectorAll(".timeline__item"));
 
-    const stage = section.querySelector(".journey__stage");
-    const layers = [1, 2, 3, 4].map((n) => section.querySelector(".journey__layer--" + n));
-    const intro = section.querySelector(".journey__intro-inner");
-    const phases = Array.from(section.querySelectorAll(".journey__phase-inner"));
-
-    // Static fallback: no animation engine, missing markup, or user prefers
-    // reduced motion. Everything is shown stacked with the base background.
-    const fallback = () => section.classList.add("journey--static");
-    if (!hasGSAP || !hasScrollTrigger || reduceMotion) return fallback();
-    if (!stage || layers.some((l) => !l) || !intro || phases.length !== 4) return fallback();
-
-    // Initial states (enlarged). End scale stays >= 1.02 to prevent edge seams.
-    gsap.set(layers[0], { scale: 1.35, opacity: 1, force3D: true, rotation: 0.01 });
-    gsap.set(layers[1], { scale: 1.5, opacity: 0, force3D: true, rotation: 0.01 });
-    gsap.set(layers[2], { scale: 1.65, opacity: 0, force3D: true, rotation: 0.01 });
-    gsap.set(layers[3], { scale: 2.1, opacity: 0, force3D: true, rotation: 0.01 });
-    gsap.set(intro, { scale: 1, opacity: 1, y: 0, force3D: true });
-    gsap.set(phases, { scale: 1.08, opacity: 0, y: 20, force3D: true });
-
-    // Pin the #our-journey section itself (100vh). No sticky, no manual extra wrapper height.
-    const tl = gsap.timeline({
-      defaults: { ease: "none" },
-      scrollTrigger: {
-        trigger: "#our-journey",
-        start: "top top",
-        end: "+=3500",
-        pin: true,
-        pinSpacing: true,
-        anticipatePin: 1,
-        scrub: 1.5,
-        invalidateOnRefresh: true
-      }
+    // Mobile/touch: tap to highlight a card
+    const activate = (el) => {
+      items.forEach((it) => it.classList.toggle("is-active", it === el));
+    };
+    items.forEach((item) => {
+      const card = item.querySelector(".timeline__card");
+      if (!card) return;
+      card.addEventListener("click", () => activate(item));
+      card.addEventListener("touchstart", () => activate(item), { passive: true });
     });
 
-    // Timeline positions are on a scrubbed 0â€“100 scale.
-    // Intro clears first, before the first chapter appears.
-    tl.to(intro, { opacity: 0, scale: 0.98, y: -18, duration: 7, ease: "power1.in" }, 0);
+    if (!hasGSAP || !hasScrollTrigger || reduceMotion) {
+      if (line) line.style.transform = "scaleY(1)";
+      return;
+    }
 
-    // Background keeps pulling back through the whole journey (end scale >= 1.02 to prevent edge seam).
-    tl.to(layers[0], { scale: 1.15, duration: 28 }, 0)
-      .to(layers[0], { scale: 1.08, duration: 22 }, 28)
-      .to(layers[0], { scale: 1.04, duration: 20 }, 50)
-      .to(layers[0], { scale: 1.02, duration: 24 }, 70);
+    if (line) {
+      gsap.fromTo(
+        line,
+        { scaleY: 0 },
+        {
+          scaleY: 1,
+          ease: "none",
+          scrollTrigger: {
+            trigger: section.querySelector(".timeline"),
+            start: "top 75%",
+            end: "bottom 60%",
+            scrub: 0.6
+          }
+        }
+      );
+    }
 
-    // Statue emerges behind the first chapter.
-    tl.to(layers[1], { opacity: 1, duration: 6 }, 28)
-      .to(layers[1], { scale: 1.08, duration: 22, ease: "power1.out" }, 28)
-      .to(layers[1], { scale: 1.02, duration: 20, ease: "power1.out" }, 50);
-
-    // Pavilion arrives.
-    tl.to(layers[2], { opacity: 1, duration: 7 }, 50)
-      .to(layers[2], { scale: 1.02, duration: 18, ease: "power1.out" }, 50);
-
-    // Garden blooms in for the final reveal.
-    tl.to(layers[3], { opacity: 1, duration: 10 }, 72)
-      .to(layers[3], { scale: 1.02, duration: 24, ease: "power1.out" }, 72);
-
-    // Chapter 1 â€” 2019
-    tl.to(phases[0], { opacity: 1, scale: 1, y: 0, duration: 6, ease: "power2.out" }, 8)
-      .to(phases[0], { opacity: 0, scale: 0.98, y: -18, duration: 5, ease: "power1.in" }, 25);
-
-    // Chapter 2 â€” 2021
-    tl.to(phases[1], { opacity: 1, scale: 1, y: 0, duration: 6, ease: "power2.out" }, 32)
-      .to(phases[1], { opacity: 0, scale: 0.98, y: -18, duration: 5, ease: "power1.in" }, 48);
-
-    // Chapter 3 â€” 2024
-    tl.to(phases[2], { opacity: 1, scale: 1, y: 0, duration: 6, ease: "power2.out" }, 54)
-      .to(phases[2], { opacity: 0, scale: 0.98, y: -18, duration: 5, ease: "power1.in" }, 70);
-
-    // Chapter 4 â€” 2026 â€” stays for the final beat.
-    tl.to(phases[3], { opacity: 1, scale: 1, y: 0, duration: 8, ease: "power2.out" }, 78);
-
-    // Anchor the timeline to a clean 100-unit duration.
-    tl.to({}, { duration: 0.001 }, 100);
+    // Subtle node activation as each item enters
+    items.forEach((item) => {
+      ScrollTrigger.create({
+        trigger: item,
+        start: "top 78%",
+        end: "bottom 45%",
+        onEnter: () => activate(item),
+        onEnterBack: () => activate(item)
+      });
+    });
   }
 
   /* ===========================================================
-     11. Scroll reveal for sections
+     11. Scroll reveal for sections (below Hero)
      =========================================================== */
   function initReveal() {
     if (!hasGSAP || !hasScrollTrigger || reduceMotion) return;
+
+    const revealConfig = {
+      y: 45,
+      opacity: 0,
+      duration: 0.75,
+      ease: "power3.out"
+    };
+
+    const groups = [
+      ".couple-grid",
+      ".countdown",
+      ".events__grid",
+      ".timeline",
+      ".gallery__grid",
+      ".gift__grid",
+      ".rsvp-grid",
+      ".closing__quote"
+    ];
+
+    const grouped = new Set();
+
+    groups.forEach((selector) => {
+      document.querySelectorAll(selector).forEach((container) => {
+        const children = Array.from(container.children).filter((el) =>
+          el.classList && (el.classList.contains("reveal") || el.classList.contains("countdown__box") || el.classList.contains("countdown__sep") || el.classList.contains("event-card") || el.classList.contains("gift-card") || el.classList.contains("gallery__item") || el.classList.contains("timeline__item") || el.classList.contains("profile") || el.classList.contains("couple__amp") || el.classList.contains("rsvp-form") || el.classList.contains("wishes"))
+        );
+        // Fallback: if no marked children, use direct children that aren't decorative
+        const targets = children.length ? children : Array.from(container.children);
+        if (!targets.length) return;
+        targets.forEach((el) => grouped.add(el));
+        // prevent double-animating a container that is itself a .reveal
+        if (container.classList && container.classList.contains('reveal')) grouped.add(container);
+
+        gsap.from(targets, {
+          ...revealConfig,
+          stagger: 0.12,
+          scrollTrigger: {
+            trigger: container,
+            start: "top 88%",
+            toggleActions: "play none none reset",
+            once: false
+          }
+        });
+      });
+    });
+
+    // Remaining reveal elements (section heads etc.) not inside grouped containers
     gsap.utils.toArray(".reveal").forEach((el) => {
+      if (grouped.has(el)) return;
+      // skip anything inside hero/header
+      if (el.closest(".hero") || el.closest(".site-header")) return;
       gsap.from(el, {
-        y: 38,
-        opacity: 0,
-        duration: 1,
-        ease: "power3.out",
+        ...revealConfig,
         scrollTrigger: {
           trigger: el,
           start: "top 88%",
-          once: true
+          toggleActions: "play none none reset",
+          once: false
         }
       });
     });
