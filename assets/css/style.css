@@ -210,6 +210,8 @@ body.intro-pending .intro-fade {
   position: relative;
   padding: clamp(4.5rem, 9vw, 8rem) 0;
   overflow: hidden;
+  z-index: 2;
+  background: var(--ivory);
 }
 
 .section--ivory {
@@ -228,6 +230,15 @@ body.intro-pending .intro-fade {
 .section--closing {
   color: #ece7db;
   background: radial-gradient(ellipse at 50% 0%, #47584a, #313d34 70%, #29332c);
+}
+.section--events {
+  z-index: 2;
+  background: var(--ivory);
+}
+.section--memories {
+  z-index: 2;
+  background: var(--ivory);
+  margin-top: 0;
 }
 
 .section-glow {
@@ -902,13 +913,17 @@ body.intro-pending .intro-fade {
   line-height: 1.6;
 }
 
-/* ---------- 7. Our Journey ? full-bleed parallax zoom-out ---------- */
+/* ---------- 7. Our Journey — full-bleed parallax zoom-out ---------- */
+#our-journey,
 .journey {
   position: relative;
   width: 100%;
-  height: auto;
-  overflow: clip;
-  background: #2f3e34; /* fallback only ? layers cover the whole screen */
+  height: 100vh;
+  overflow: hidden;
+  z-index: 1;
+  margin: 0;
+  padding: 0;
+  background: #2f3e34; /* fallback only — layers cover the whole screen */
   isolation: isolate;
 }
 

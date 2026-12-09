@@ -721,7 +721,7 @@ document.addEventListener("DOMContentLoaded", () => {
      10. Our Journey â€” pinned full-bleed parallax zoom-out
      =========================================================== */
   function initJourney() {
-    const section = document.getElementById("journey");
+    const section = document.getElementById("our-journey") || document.getElementById("journey");
     if (!section) return;
 
     const stage = section.querySelector(".journey__stage");
@@ -743,17 +743,17 @@ document.addEventListener("DOMContentLoaded", () => {
     gsap.set(intro, { scale: 1, opacity: 1, y: 0, force3D: true });
     gsap.set(phases, { scale: 1.08, opacity: 0, y: 20, force3D: true });
 
-    // Pin only the stage (100vh). Outer section has no fixed height; pinSpacing handles scroll room.
+    // Pin the #our-journey section itself (100vh). No sticky, no manual extra wrapper height.
     const tl = gsap.timeline({
       defaults: { ease: "none" },
       scrollTrigger: {
-        trigger: section,
+        trigger: "#our-journey",
         start: "top top",
-        end: "+=360%",
-        pin: stage,
+        end: "+=3500",
+        pin: true,
         pinSpacing: true,
-        scrub: 1.2,
         anticipatePin: 1,
+        scrub: 1.5,
         invalidateOnRefresh: true
       }
     });
