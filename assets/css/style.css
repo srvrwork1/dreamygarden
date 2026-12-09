@@ -338,15 +338,19 @@ body.intro-pending .intro-fade {
   object-position: center;
   transform-origin: center;
   will-change: transform;
+  transform: translate3d(0, 0, 0);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
   -webkit-user-select: none;
   user-select: none;
   pointer-events: none;
-  backface-visibility: hidden;
+  transition: none !important;
+  image-rendering: auto;
 }
 /* z-index per requested stacking */
 .hero__layer--1 { z-index: 1; } /* background */
 .hero__layer--2 { z-index: 2; } /* tanaman */
-.hero__layer--3 { z-index: 3; } /* airmancur */
+.hero__layer--3 { z-index: 3; } /* airmancur wrapper */
 .hero__layer--4 { z-index: 4; } /* bungarumput */
 .hero__layer--5 { z-index: 5; } /* daunranting */
 
@@ -357,23 +361,55 @@ body.intro-pending .intro-fade {
   right: 0;
   bottom: auto;
   width: 100%;
-  height: 118%;
+  height: 120%;
   object-fit: cover;
   object-position: center 45%;
   transform-origin: center center;
 }
 
-/* Keep middle/front layers anchored naturally with a bit of bleed room */
+/* Middle layers: lowered at scroll=0 so their base sits behind bungarumput */
 .hero__layer--tanaman {
-  transform-origin: 25% 75%;
+  top: 6%;
+  height: 104%;
+  object-position: center bottom;
+  transform-origin: 25% 85%;
+}
+.fountain-layer-wrapper {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.hero__layer-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  will-change: transform;
+  transform: translate3d(0, 0, 0);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  pointer-events: none;
+  transition: none !important;
+  image-rendering: auto;
 }
 .hero__layer--airmancur {
-  transform-origin: 72% 70%;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 104%;
+  top: 3%;
+  object-position: center bottom;
+  transform-origin: 72% 82%;
 }
+
+/* Front layers: sit slightly higher/larger to naturally cover middle bases */
 .hero__layer--bungarumput {
   top: auto;
-  bottom: -8%;
-  height: 108%;
+  bottom: -4%;
+  height: 106%;
   object-position: center bottom;
   transform-origin: center bottom;
 }
@@ -391,7 +427,7 @@ body.intro-pending .intro-fade {
   pointer-events: none;
   background:
     radial-gradient(ellipse at 50% 42%, rgba(20, 30, 24, 0.14), transparent 58%),
-    linear-gradient(180deg, rgba(20, 30, 24, 0.38) 0%, transparent 26%, transparent 52%, rgba(20, 30, 24, 0.32) 100%);
+    linear-gradient(180deg, rgba(20, 30, 24, 0.36) 0%, transparent 26%, transparent 54%, rgba(20, 30, 24, 0.20) 100%);
 }
 
 /* Soft blend into the next "Save the Date" section (prevents hard cut) */
@@ -400,13 +436,13 @@ body.intro-pending .intro-fade {
   left: 0;
   right: 0;
   bottom: 0;
-  height: 150px;
+  height: 120px;
   z-index: 6;
   pointer-events: none;
   background: linear-gradient(
     to bottom,
     rgba(250, 247, 242, 0) 0%,
-    rgba(250, 247, 242, 0.18) 38%,
+    rgba(250, 247, 242, 0.16) 35%,
     rgba(250, 247, 242, 0.62) 72%,
     var(--ivory) 100%
   );
@@ -426,6 +462,8 @@ body.intro-pending .intro-fade {
   background: radial-gradient(circle at 35% 35%, rgba(255, 248, 225, 0.95), rgba(224, 198, 140, 0.55) 45%, rgba(224, 198, 140, 0) 72%);
   box-shadow: 0 0 10px rgba(255, 236, 180, 0.35);
   will-change: transform, opacity;
+  transform: translate3d(0, 0, 0);
+  backface-visibility: hidden;
   opacity: 0;
 }
 

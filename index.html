@@ -45,11 +45,13 @@
   <!-- ============================================================= -->
   <header id="hero" class="hero">
     <div class="hero__layers" aria-hidden="true">
-      <img class="hero__layer hero__layer--1 hero__layer--bg" data-depth="1" src="assets/images/background.jpeg" alt="" />
-      <img class="hero__layer hero__layer--2 hero__layer--tanaman" data-depth="2" src="assets/images/tanaman.png" alt="" />
-      <img class="hero__layer hero__layer--3 hero__layer--airmancur" data-depth="3" src="assets/images/airmancur.png" alt="" />
-      <img class="hero__layer hero__layer--4 hero__layer--bungarumput" data-depth="4" src="assets/images/bungarumput.png" alt="" />
-      <img class="hero__layer hero__layer--5 hero__layer--daunranting" data-depth="5" src="assets/images/daunranting.png" alt="" />
+      <img class="hero__layer hero__layer--1 hero__layer--bg" data-depth="1" src="assets/images/background.jpeg" alt="" decoding="async" />
+      <img class="hero__layer hero__layer--2 hero__layer--tanaman" data-depth="2" src="assets/images/tanaman.png" alt="" decoding="async" />
+      <div class="hero__layer hero__layer--3 fountain-layer-wrapper" data-depth="3">
+        <img class="hero__layer-img hero__layer--airmancur" src="assets/images/airmancur.png" alt="" decoding="async" />
+      </div>
+      <img class="hero__layer hero__layer--4 hero__layer--bungarumput" data-depth="4" src="assets/images/bungarumput.png" alt="" decoding="async" />
+      <img class="hero__layer hero__layer--5 hero__layer--daunranting" data-depth="5" src="assets/images/daunranting.png" alt="" decoding="async" />
       <div class="hero__particles" id="heroParticles" aria-hidden="true"></div>
       <div class="hero__blend" aria-hidden="true"></div>
     </div>

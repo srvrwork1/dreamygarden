@@ -162,7 +162,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const heroLayers = {
     bg: hero ? hero.querySelector(".hero__layer--bg") : null,
     tanaman: hero ? hero.querySelector(".hero__layer--tanaman") : null,
-    airmancur: hero ? hero.querySelector(".hero__layer--airmancur") : null,
+    airmancur: hero ? hero.querySelector(".fountain-layer-wrapper") : null, // wrapper moves; image inside stays natural
     bungarumput: hero ? hero.querySelector(".hero__layer--bungarumput") : null,
     daunranting: hero ? hero.querySelector(".hero__layer--daunranting") : null
   };
@@ -200,12 +200,12 @@ document.addEventListener("DOMContentLoaded", () => {
       createHeroParticles();
 
       gsap.context(() => {
-        // Intro states (only for layers that exist)
-        if (heroLayers.bg) gsap.set(heroLayers.bg, { scale: 1.28, yPercent: 0, opacity: 0, force3D: true });
-        if (heroLayers.tanaman) gsap.set(heroLayers.tanaman, { xPercent: -8, yPercent: 2, opacity: 0, force3D: true });
-        if (heroLayers.airmancur) gsap.set(heroLayers.airmancur, { xPercent: 8, yPercent: 2, opacity: 0, force3D: true });
-        if (heroLayers.bungarumput) gsap.set(heroLayers.bungarumput, { yPercent: 10, opacity: 0, force3D: true });
-        if (heroLayers.daunranting) gsap.set(heroLayers.daunranting, { yPercent: -10, opacity: 0, force3D: true });
+        // Intro states -> land on the exact parallax "start" layout (no floating bases at scroll=0)
+        if (heroLayers.bg) gsap.set(heroLayers.bg, { yPercent: 0, scale: 1.15, opacity: 0, force3D: true, rotation: 0.01 });
+        if (heroLayers.tanaman) gsap.set(heroLayers.tanaman, { xPercent: -6, yPercent: 8, scale: 1, opacity: 0, force3D: true, rotation: 0.01 });
+        if (heroLayers.airmancur) gsap.set(heroLayers.airmancur, { xPercent: 6, yPercent: 5, opacity: 0, force3D: true, rotation: 0.01 });
+        if (heroLayers.bungarumput) gsap.set(heroLayers.bungarumput, { yPercent: 6, scale: 1.05, opacity: 0, force3D: true, rotation: 0.01 });
+        if (heroLayers.daunranting) gsap.set(heroLayers.daunranting, { yPercent: -8, scale: 1, opacity: 0, force3D: true, rotation: 0.01 });
         gsap.set(".intro-fade", { y: 28, opacity: 0, force3D: true });
 
         const intro = gsap.timeline({
@@ -214,11 +214,11 @@ document.addEventListener("DOMContentLoaded", () => {
           onComplete: () => body.classList.remove("intro-pending")
         });
 
-        if (heroLayers.bg) intro.to(heroLayers.bg, { scale: 1.15, opacity: 1, duration: 1.8, ease: "power2.out" });
-        if (heroLayers.daunranting) intro.to(heroLayers.daunranting, { yPercent: 0, opacity: 1, duration: 1.1 }, "-=1.1");
+        if (heroLayers.bg) intro.to(heroLayers.bg, { opacity: 1, duration: 1.6, ease: "power2.out" });
+        if (heroLayers.daunranting) intro.to(heroLayers.daunranting, { yPercent: 0, opacity: 1, duration: 1.1 }, "-=1.0");
         if (heroLayers.bungarumput) intro.to(heroLayers.bungarumput, { yPercent: 0, opacity: 1, duration: 1.1 }, "-=0.95");
-        if (heroLayers.tanaman) intro.to(heroLayers.tanaman, { xPercent: 0, yPercent: 0, opacity: 1, duration: 1.1 }, "-=0.95");
-        if (heroLayers.airmancur) intro.to(heroLayers.airmancur, { xPercent: 0, yPercent: 0, opacity: 1, duration: 1.1 }, "-=0.95");
+        if (heroLayers.tanaman) intro.to(heroLayers.tanaman, { xPercent: 0, yPercent: 6, opacity: 1, duration: 1.15 }, "-=0.95"); // ends lowered behind grass
+        if (heroLayers.airmancur) intro.to(heroLayers.airmancur, { xPercent: 0, yPercent: 3, opacity: 1, duration: 1.15 }, "-=1.0"); // ends slightly lowered
         intro.to(".intro-fade", { y: 0, opacity: 1, duration: 0.9, stagger: 0.12 }, "-=0.4");
 
         // Ambient idle (independent of scroll)
@@ -230,7 +230,8 @@ document.addEventListener("DOMContentLoaded", () => {
             ease: "sine.inOut",
             repeat: -1,
             yoyo: true,
-            transformOrigin: "50% 0%"
+            transformOrigin: "50% 0%",
+            force3D: true
           });
         }
         if (heroLayers.tanaman) {
@@ -240,7 +241,8 @@ document.addEventListener("DOMContentLoaded", () => {
             ease: "sine.inOut",
             repeat: -1,
             yoyo: true,
-            transformOrigin: "25% 75%"
+            transformOrigin: "25% 85%",
+            force3D: true
           });
         }
 
@@ -251,7 +253,7 @@ document.addEventListener("DOMContentLoaded", () => {
           const dur = 6 + Math.random() * 6;
           const delay = Math.random() * 4;
           gsap.set(p, { x: 0, y: 0, opacity: 0.12 + Math.random() * 0.28, force3D: true });
-          gsap.to(p, { x: driftX, y: driftY, duration: dur, delay, ease: "sine.inOut", repeat: -1, yoyo: true });
+          gsap.to(p, { x: driftX, y: driftY, duration: dur, delay, ease: "sine.inOut", repeat: -1, yoyo: true, force3D: true });
           gsap.to(p, { opacity: 0.08 + Math.random() * 0.18, duration: 2.8 + Math.random() * 2.4, delay: delay + i * 0.05, ease: "sine.inOut", repeat: -1, yoyo: true });
         });
       }, hero);
@@ -282,53 +284,63 @@ document.addEventListener("DOMContentLoaded", () => {
     parallaxBuilt = true;
 
     gsap.context(() => {
-      const base = { trigger: hero, start: "top top", end: "bottom top", scrub: 1.2, invalidateOnRefresh: true };
+      // One pinned timeline = slow cinematic scroll, no stutter, no conflicting triggers.
+      const tl = gsap.timeline({
+        defaults: { ease: "none" },
+        scrollTrigger: {
+          trigger: hero,
+          start: "top top",
+          end: "+=140%",
+          scrub: 2.2,
+          pin: true,
+          anticipatePin: 1,
+          invalidateOnRefresh: true
+        }
+      });
 
-      // Background: moves DOWN slowly (farthest), slight scale settle. Buffer prevents top gap.
+      // Background: moves DOWN very slowly (farthest). Buffer prevents top gap.
       if (heroLayers.bg) {
-        gsap.fromTo(heroLayers.bg,
-          { yPercent: 0, scale: 1.15 },
-          { yPercent: 12, scale: 1.08, ease: "none", force3D: true, immediateRender: false, scrollTrigger: base }
+        tl.fromTo(heroLayers.bg,
+          { yPercent: 0, scale: 1.15, force3D: true, rotation: 0.01 },
+          { yPercent: 5, scale: 1.15, force3D: true, rotation: 0.01 },
+          0
         );
       }
 
-      // Middle layers: move UP slowly with depth separation.
+      // Middle layers: move UP slowly (separated depth). Start lowered so bases sit behind bungarumput at scroll=0.
       if (heroLayers.tanaman) {
-        gsap.fromTo(heroLayers.tanaman,
-          { yPercent: 0 },
-          { yPercent: -10, ease: "none", force3D: true, immediateRender: false, scrollTrigger: base }
+        tl.fromTo(heroLayers.tanaman,
+          { yPercent: 6, force3D: true, rotation: 0.01 },
+          { yPercent: 0, force3D: true, rotation: 0.01 },
+          0
         );
       }
       if (heroLayers.airmancur) {
-        gsap.fromTo(heroLayers.airmancur,
-          { yPercent: 0 },
-          { yPercent: -14, ease: "none", force3D: true, immediateRender: false, scrollTrigger: base }
+        tl.fromTo(heroLayers.airmancur,
+          { yPercent: 3, force3D: true, rotation: 0.01 },
+          { yPercent: -5, force3D: true, rotation: 0.01 },
+          0
         );
       }
 
-      // Front layers: move UP faster + slight scale for near-camera feel.
+      // Front layers: move UP faster (but still graceful), covering middle bases as scroll progresses.
       if (heroLayers.bungarumput) {
-        gsap.fromTo(heroLayers.bungarumput,
-          { yPercent: 0, scale: 1 },
-          { yPercent: -22, scale: 1.06, ease: "none", force3D: true, immediateRender: false, scrollTrigger: base }
+        tl.fromTo(heroLayers.bungarumput,
+          { yPercent: 0, scale: 1.05, force3D: true, rotation: 0.01 },
+          { yPercent: -15, scale: 1.05, force3D: true, rotation: 0.01 },
+          0
         );
       }
       if (heroLayers.daunranting) {
-        gsap.fromTo(heroLayers.daunranting,
-          { yPercent: 0, scale: 1 },
-          { yPercent: -26, scale: 1.06, ease: "none", force3D: true, immediateRender: false, scrollTrigger: base }
+        tl.fromTo(heroLayers.daunranting,
+          { yPercent: 0, scale: 1, force3D: true, rotation: 0.01 },
+          { yPercent: -18, scale: 1, force3D: true, rotation: 0.01 },
+          0
         );
       }
     }, hero);
   }
 
-
-  function scrollToCountdown() {
-    const target = document.getElementById("countdown");
-    if (!target) return;
-    const top = target.getBoundingClientRect().top + window.pageYOffset;
-    window.scrollTo({ top, behavior: reduceMotion ? "auto" : "smooth" });
-  }
 
   function openInvitation() {
     if (opened) return;
@@ -349,10 +361,9 @@ document.addEventListener("DOMContentLoaded", () => {
       if (scrollHint) scrollHint.style.display = "none";
     }
 
+    // Build pinned parallax after unlock so user can scroll through it slowly.
     buildParallax();
-
-    // Give the browser a tick to restore scrolling, then glide to countdown.
-    setTimeout(scrollToCountdown, 120);
+    if (hasScrollTrigger) ScrollTrigger.refresh();
   }
 
 
