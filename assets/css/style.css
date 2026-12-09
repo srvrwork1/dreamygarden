@@ -405,11 +405,16 @@ body.intro-pending .intro-fade {
   transform-origin: 72% 82%;
 }
 
-/* Front layers: bungarumput starts lower with extra bleed so its bottom never lifts above the fold */
+/* Front layer: full PNG shown (no crop). Anchored to bottom with bleed so scroll-up never reveals a gap. */
 .hero__layer--bungarumput {
   top: auto;
-  bottom: -15%;
-  height: 118%;
+  right: 0;
+  bottom: -20%;
+  left: 0;
+  width: 100%;
+  height: auto;
+  max-width: none;
+  object-fit: initial;
   object-position: center bottom;
   transform-origin: center bottom;
 }
@@ -430,16 +435,22 @@ body.intro-pending .intro-fade {
     linear-gradient(180deg, rgba(20, 30, 24, 0.36) 0%, transparent 26%, transparent 54%, rgba(20, 30, 24, 0.20) 100%);
 }
 
-/* Soft blend into the next "Save the Date" section (prevents hard cut/gap) */
+/* Soft blend into the next "Save the Date" section (prevents hard cut) */
 .hero__blend {
   position: absolute;
   left: 0;
   right: 0;
   bottom: 0;
-  height: 90px;
+  height: 120px;
   z-index: 6;
   pointer-events: none;
-  background: linear-gradient(to top, #FAF7F2 0%, rgba(250, 247, 242, 0) 100%);
+  background: linear-gradient(
+    to bottom,
+    rgba(250, 247, 242, 0) 0%,
+    rgba(250, 247, 242, 0.16) 35%,
+    rgba(250, 247, 242, 0.62) 72%,
+    var(--ivory) 100%
+  );
 }
 
 /* Ambient sun particles */
@@ -463,7 +474,7 @@ body.intro-pending .intro-fade {
 
 .hero__content {
   position: relative;
-  z-index: 3; /* middle layer: behind bungarumput (4) and daunranting (5) */
+  z-index: 8;
   width: min(440px, 90vw);
   padding: 4.5rem 0 3rem;
   display: flex;
@@ -471,22 +482,6 @@ body.intro-pending .intro-fade {
   align-items: center;
   text-align: center;
   color: #fff;
-  will-change: transform, opacity;
-  transform: translate3d(0, 0, 0);
-  backface-visibility: hidden;
-}
-
-.hero__gate {
-  position: absolute;
-  left: 50%;
-  bottom: clamp(4.2rem, 9vh, 6.2rem);
-  transform: translateX(-50%);
-  z-index: 8; /* keep CTA clickable above front layers */
-  width: min(440px, 90vw);
-  pointer-events: none;
-}
-.hero__gate .gate-card {
-  pointer-events: auto;
 }
 
 .hero__eyebrow {
