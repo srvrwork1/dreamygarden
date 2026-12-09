@@ -164,7 +164,8 @@ document.addEventListener("DOMContentLoaded", () => {
     tanaman: hero ? hero.querySelector(".hero__layer--tanaman") : null,
     airmancur: hero ? hero.querySelector(".fountain-layer-wrapper") : null, // wrapper moves; image inside stays natural
     bungarumput: hero ? hero.querySelector(".hero__layer--bungarumput") : null,
-    daunranting: hero ? hero.querySelector(".hero__layer--daunranting") : null
+    daunranting: hero ? hero.querySelector(".hero__layer--daunranting") : null,
+    text: hero ? hero.querySelector("#heroTextLayer") : null
   };
 
   function createHeroParticles() {
@@ -204,8 +205,9 @@ document.addEventListener("DOMContentLoaded", () => {
         if (heroLayers.bg) gsap.set(heroLayers.bg, { yPercent: 0, scale: 1.15, opacity: 0, force3D: true, rotation: 0.01 });
         if (heroLayers.tanaman) gsap.set(heroLayers.tanaman, { xPercent: -6, yPercent: 8, scale: 1, opacity: 0, force3D: true, rotation: 0.01 });
         if (heroLayers.airmancur) gsap.set(heroLayers.airmancur, { xPercent: 6, yPercent: 5, opacity: 0, force3D: true, rotation: 0.01 });
-        if (heroLayers.bungarumput) gsap.set(heroLayers.bungarumput, { yPercent: 6, scale: 1.05, opacity: 0, force3D: true, rotation: 0.01 });
+        if (heroLayers.bungarumput) gsap.set(heroLayers.bungarumput, { yPercent: 20, scale: 1.05, opacity: 0, force3D: true, rotation: 0.01 }); // lower start, extra bottom bleed
         if (heroLayers.daunranting) gsap.set(heroLayers.daunranting, { yPercent: -8, scale: 1, opacity: 0, force3D: true, rotation: 0.01 });
+        if (heroLayers.text) gsap.set(heroLayers.text, { yPercent: 0, opacity: 1, force3D: true, rotation: 0.01 });
         gsap.set(".intro-fade", { y: 28, opacity: 0, force3D: true });
 
         const intro = gsap.timeline({
@@ -216,7 +218,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         if (heroLayers.bg) intro.to(heroLayers.bg, { opacity: 1, duration: 1.6, ease: "power2.out" });
         if (heroLayers.daunranting) intro.to(heroLayers.daunranting, { yPercent: 0, opacity: 1, duration: 1.1 }, "-=1.0");
-        if (heroLayers.bungarumput) intro.to(heroLayers.bungarumput, { yPercent: 0, opacity: 1, duration: 1.1 }, "-=0.95");
+        if (heroLayers.bungarumput) intro.to(heroLayers.bungarumput, { yPercent: 15, opacity: 1, duration: 1.1 }, "-=0.95"); // lands lower so bottom never exposes gap
         if (heroLayers.tanaman) intro.to(heroLayers.tanaman, { xPercent: 0, yPercent: 6, opacity: 1, duration: 1.15 }, "-=0.95"); // ends lowered behind grass
         if (heroLayers.airmancur) intro.to(heroLayers.airmancur, { xPercent: 0, yPercent: 3, opacity: 1, duration: 1.15 }, "-=1.0"); // ends slightly lowered
         intro.to(".intro-fade", { y: 0, opacity: 1, duration: 0.9, stagger: 0.12 }, "-=0.4");
@@ -324,10 +326,11 @@ document.addEventListener("DOMContentLoaded", () => {
       }
 
       // Front layers: move UP faster (but still graceful), covering middle bases as scroll progresses.
+      // bungarumput: starts lower (15) and rises only to 0 so its bottom edge never lifts above the fold.
       if (heroLayers.bungarumput) {
         tl.fromTo(heroLayers.bungarumput,
+          { yPercent: 15, scale: 1.05, force3D: true, rotation: 0.01 },
           { yPercent: 0, scale: 1.05, force3D: true, rotation: 0.01 },
-          { yPercent: -15, scale: 1.05, force3D: true, rotation: 0.01 },
           0
         );
       }
@@ -335,6 +338,15 @@ document.addEventListener("DOMContentLoaded", () => {
         tl.fromTo(heroLayers.daunranting,
           { yPercent: 0, scale: 1, force3D: true, rotation: 0.01 },
           { yPercent: -18, scale: 1, force3D: true, rotation: 0.01 },
+          0
+        );
+      }
+
+      // Text is a middle layer (behind bungarumput): drifts down and fades as flowers rise in front.
+      if (heroLayers.text) {
+        tl.fromTo(heroLayers.text,
+          { yPercent: 0, opacity: 1, force3D: true, rotation: 0.01 },
+          { yPercent: 25, opacity: 0.4, force3D: true, rotation: 0.01 },
           0
         );
       }
