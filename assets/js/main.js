@@ -775,7 +775,14 @@ document.addEventListener("DOMContentLoaded", () => {
      11. Aggressive Slide-Up on Scroll (GSAP + ScrollTrigger)
      =========================================================== */
   function initAggressiveSlideUp() {
-    if (!hasGSAP || !hasScrollTrigger || reduceMotion) return;
+    if (!hasGSAP || !hasScrollTrigger || reduceMotion) {
+      // Fallback: show content
+      document.querySelectorAll("[data-slide-up]").forEach((el) => {
+        el.style.opacity = "1";
+        el.style.transform = "none";
+      });
+      return;
+    }
 
     const targets = Array.from(document.querySelectorAll("[data-slide-up]"));
     if (!targets.length) return;
@@ -788,8 +795,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
       ScrollTrigger.create({
         trigger: el,
-        start: "top 90%",
-        end: "bottom 10%",
+        start: "top 88%",
         onEnter: () => {
           gsap.to(el, {
             opacity: 1,
@@ -804,6 +810,9 @@ document.addEventListener("DOMContentLoaded", () => {
         }
       });
     });
+
+    // Ensure correct positions after layout/images
+    requestAnimationFrame(() => ScrollTrigger.refresh());
   }
 
   initJourney();
