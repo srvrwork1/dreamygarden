@@ -640,6 +640,15 @@
   </div>
 
   <!-- ============================================================= -->
+  <!-- BACKGROUND MUSIC + FLOATING CONTROL                           -->
+  <!-- ============================================================= -->
+  <audio id="bgMusic" loop preload="none"></audio>
+  <div class="music-control" id="musicControl" hidden>
+    <button type="button" class="music-control__btn" id="musicToggle" aria-label="Putar musik"></button>
+    <button type="button" class="music-control__btn music-control__btn--small" id="musicMute" aria-label="Bisukan musik"></button>
+  </div>
+
+  <!-- ============================================================= -->
   <!-- TOAST                                                         -->
   <!-- ============================================================= -->
   <div class="toast" id="toast" role="status" aria-live="polite">

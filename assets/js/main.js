@@ -15,7 +15,7 @@
    11. Scroll reveal
    ============================================================= */
 
-document.addEventListener("DOMContentLoaded", () => {
+document.addEventListener("DOMContentLoaded", async () => {
   /* ===========================================================
      1. CONFIG â€” customize the wedding data here
      =========================================================== */
@@ -79,6 +79,328 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     ]
   };
+
+  /* ===========================================================
+     1b. Dynamic configuration from the admin dashboard
+     (served by /api/data from Vercel Blob storage). When the API is
+     unavailable the page simply keeps the defaults above.
+     =========================================================== */
+  let PUBLIC_CONFIG = null;
+
+  async function loadPublicConfig() {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 1500);
+    try {
+      const response = await fetch("/api/data", {
+        cache: "no-store",
+        signal: controller.signal,
+        headers: { Accept: "application/json" }
+      });
+      if (!response.ok) return null;
+      return await response.json();
+    } catch (e) {
+      return null;
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  function escapeHtml(value) {
+    return String(value == null ? "" : value).replace(/[&<>"']/g, (c) => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;"
+    }[c]));
+  }
+
+  const MONTHS_ID = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+  const DAYS_ID = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
+
+  function dateParts(dateStr) {
+    if (!dateStr || !/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return null;
+    const parts = dateStr.split("-").map(Number);
+    const dt = new Date(Date.UTC(parts[0], parts[1] - 1, parts[2]));
+    return { y: parts[0], m: parts[1], d: parts[2], weekday: DAYS_ID[dt.getUTCDay()] };
+  }
+
+  function formatDateID(dateStr) {
+    const p = dateParts(dateStr);
+    if (!p) return "";
+    return p.weekday + ", " + p.d + " " + MONTHS_ID[p.m - 1] + " " + p.y;
+  }
+
+  function formatTimeID(timeStr) {
+    return (timeStr || "").replace(":", ".");
+  }
+
+  function isoFromDate(date, time) {
+    if (!date) return "";
+    const t = time && /^\d{2}:\d{2}$/.test(time) ? time : "00:00";
+    return date + "T" + t + ":00+07:00";
+  }
+
+  function applyConfigToWedding(data) {
+    if (!data) return;
+
+    const couple = data.couple || {};
+    if (couple.bride) {
+      if (couple.bride.nick) WEDDING.bride.nick = couple.bride.nick;
+      if (couple.bride.full) WEDDING.bride.full = couple.bride.full;
+    }
+    if (couple.groom) {
+      if (couple.groom.nick) WEDDING.groom.nick = couple.groom.nick;
+      if (couple.groom.full) WEDDING.groom.full = couple.groom.full;
+    }
+
+    const events = data.events || {};
+    ["akad", "resepsi"].forEach((key) => {
+      const src = events[key];
+      if (!src) return;
+      const target = WEDDING.events[key];
+      if (src.title) target.title = src.title;
+      const start = isoFromDate(src.date, src.start);
+      const end = isoFromDate(src.date, src.end || src.start);
+      if (start) target.start = start;
+      if (end) target.end = end;
+      const location = [src.venue, src.address].filter(Boolean).join(", ");
+      if (location) target.location = location;
+    });
+
+    const wishes = data.rsvp && Array.isArray(data.rsvp.wishes) ? data.rsvp.wishes : null;
+    if (wishes) {
+      WEDDING.seedWishes = wishes.map((w) => ({
+        name: w.name || "Tamu",
+        attend: w.attend || "Hadir",
+        guests: Number(w.guests) || 1,
+        message: w.message || "",
+        date: new Date(w.date || Date.now())
+      }));
+    }
+  }
+
+  function setSectionText(scope, selector, text) {
+    if (!scope || text == null) return;
+    const el = scope.querySelector(selector);
+    if (el) el.textContent = text;
+  }
+
+  function applyCoupleDom(bride, groom) {
+    const profiles = document.querySelectorAll("#couple .profile");
+    if (profiles.length < 2) return;
+    const pairs = [
+      { el: profiles[0], data: bride || {}, fallback: WEDDING.bride },
+      { el: profiles[1], data: groom || {}, fallback: WEDDING.groom }
+    ];
+    pairs.forEach(({ el, data, fallback }) => {
+      const nameEl = el.querySelector(".profile__name");
+      if (nameEl) nameEl.textContent = data.full || fallback.full;
+
+      const parentsEl = el.querySelector(".profile__parents");
+      if (parentsEl) {
+        const parents = [data.father, data.mother].filter(Boolean).map(escapeHtml);
+        if (parents.length) parentsEl.innerHTML = parents.join("<br>");
+      }
+
+      const placeEl = el.querySelector(".profile__place");
+      if (placeEl && data.birthplace) {
+        placeEl.childNodes.forEach((node) => {
+          if (node.nodeType === 3) node.nodeValue = "";
+        });
+        placeEl.appendChild(document.createTextNode(" Lahir di " + data.birthplace));
+      }
+
+      const photoEl = el.querySelector(".profile__photo");
+      if (photoEl && data.photo) {
+        let img = photoEl.querySelector(".profile__photo-img");
+        if (!img) {
+          img = document.createElement("img");
+          img.className = "profile__photo-img";
+          photoEl.insertBefore(img, photoEl.firstChild);
+        }
+        img.alt = data.full || fallback.full;
+        img.src = data.photo;
+        photoEl.classList.add("has-photo");
+      }
+    });
+  }
+
+  function applyEventsDom(events) {
+    const cards = document.querySelectorAll("#wedding-events .event-card");
+    [["akad", cards[0]], ["resepsi", cards[1]]].forEach(([key, card]) => {
+      const ev = events[key];
+      if (!card || !ev) return;
+      if (ev.enabled === false) {
+        card.style.display = "none";
+        return;
+      }
+      card.style.display = "";
+      const kicker = card.querySelector(".event-card__kicker");
+      if (kicker && ev.title) kicker.textContent = ev.title;
+
+      const rows = card.querySelectorAll(".event-card__row");
+      if (rows[0]) {
+        const value = rows[0].querySelector(".event-card__value");
+        if (value) value.textContent = formatDateID(ev.date);
+      }
+      if (rows[1]) {
+        const value = rows[1].querySelector(".event-card__value");
+        if (value) value.textContent = formatTimeID(ev.start) + " – " + formatTimeID(ev.end) + " WIB";
+      }
+      if (rows[2]) {
+        const value = rows[2].querySelector(".event-card__value");
+        if (value) {
+          value.innerHTML = escapeHtml(ev.venue || "") +
+            (ev.address ? '<br><span class="muted">' + escapeHtml(ev.address) + "</span>" : "");
+        }
+      }
+      const link = card.querySelector("a.btn");
+      if (link) {
+        let href = ev.mapUrl;
+        if (!href && ev.lat && ev.lng) {
+          href = "https://www.google.com/maps/search/?api=1&query=" +
+            encodeURIComponent(ev.lat + "," + ev.lng);
+        }
+        if (!href) {
+          const query = encodeURIComponent([ev.venue, ev.address].filter(Boolean).join(", "));
+          href = query ? "https://www.google.com/maps/search/?api=1&query=" + query : "#";
+        }
+        link.href = href;
+      }
+    });
+  }
+
+  function applyGiftDom(gift) {
+    const section = document.getElementById("gift");
+    if (!section) return;
+    if (gift.title) setSectionText(section, ".section-title", gift.title);
+    if (gift.subtitle) setSectionText(section, ".section-sub", gift.subtitle);
+    const grid = section.querySelector(".gift-grid");
+    const accounts = Array.isArray(gift.accounts) ? gift.accounts : [];
+    if (!grid || !accounts.length) return;
+
+    grid.innerHTML = accounts.map((acc) => {
+      const bank = escapeHtml(acc.bank || "");
+      const numberDisplay = escapeHtml(acc.number || "");
+      const holder = escapeHtml(acc.holder || "");
+      const copy = escapeHtml(acc.number || "");
+      return `<article class="gift-card" data-slide-up>
+        <div class="gift-card__top">
+          <span class="gift-card__bank">${bank}</span>
+          <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="2" y="5" width="20" height="14" rx="2"></rect><path d="M2 10h20"></path>
+          </svg>
+        </div>
+        <p class="gift-card__label">Nomor Rekening</p>
+        <p class="gift-card__number">${numberDisplay}</p>
+        <p class="gift-card__name">${holder}</p>
+        <button type="button" class="btn btn--gold btn--block gift-card__copy" data-copy="${copy}">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="9" y="9" width="12" height="12" rx="2"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path>
+          </svg>
+          <span>Salin Nomor Rekening</span>
+        </button>
+      </article>`;
+    }).join("");
+  }
+
+  function applyJourneyDom(journey) {
+    const section = document.getElementById("our-journey");
+    if (!section) return;
+    if (journey.title) setSectionText(section, "#journeyTitle", journey.title);
+    if (journey.subtitle) setSectionText(section, ".journey__sub", journey.subtitle);
+    const items = Array.isArray(journey.items) ? journey.items : [];
+    const timeline = section.querySelector(".journey__timeline");
+    if (!timeline || !items.length) return;
+
+    const line = '<div class="timeline__line" aria-hidden="true"><span class="timeline__progress"></span></div>';
+    const cards = items.map((item) => `
+      <div class="timeline__item">
+        <span class="timeline__node" aria-hidden="true"><span class="timeline__node-dot"></span></span>
+        <article class="timeline__card" data-journey-card>
+          <span class="timeline__year">${escapeHtml(item.year || "")}</span>
+          <h3 class="timeline__title">${escapeHtml(item.title || "")}</h3>
+          <p class="timeline__text">${escapeHtml(item.text || "")}</p>
+        </article>
+      </div>`).join("");
+    timeline.innerHTML = line + cards;
+  }
+
+  function applyAlbumDom(album) {
+    const section = document.getElementById("our-memories");
+    if (!section) return;
+    if (album.title) setSectionText(section, ".section-title", album.title);
+    if (album.subtitle) setSectionText(section, ".section-sub", album.subtitle);
+    const photos = Array.isArray(album.photos) ? album.photos : [];
+    const grid = document.getElementById("galleryGrid");
+    if (!grid || !photos.length) return;
+
+    grid.innerHTML = photos.map((photo) => {
+      const url = escapeHtml(photo.url || "");
+      const caption = escapeHtml(photo.caption || "");
+      return `<button type="button" class="gallery__item" data-slide-up data-bg="${url}" data-pos="center" data-zoom="1" data-caption="${caption}" style="--pos:center; --zoom:1;">
+        <span class="gallery__media">
+          <img class="gallery__layer" src="${url}" alt="" loading="lazy" decoding="async" />
+        </span>
+        <span class="gallery__overlay">
+          <span class="gallery__cap">${caption}</span>
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5M8 11h6M11 8v6"></path>
+          </svg>
+        </span>
+      </button>`;
+    }).join("");
+  }
+
+  function applyConfigToDom(data) {
+    if (!data) return;
+    const couple = data.couple || {};
+    const bride = couple.bride || {};
+    const groom = couple.groom || {};
+
+    const brideNick = bride.nick || WEDDING.bride.nick;
+    const groomNick = groom.nick || WEDDING.groom.nick;
+
+    const monogram = document.querySelector(".hero__monogram");
+    if (monogram) {
+      monogram.innerHTML = escapeHtml(brideNick.charAt(0).toUpperCase()) +
+        ' <span>&amp;</span> ' + escapeHtml(groomNick.charAt(0).toUpperCase());
+    }
+    const heroNames = document.querySelector(".hero__names");
+    if (heroNames) heroNames.textContent = brideNick + " & " + groomNick;
+    const footerMono = document.querySelector(".footer__monogram");
+    if (footerMono) footerMono.textContent = brideNick.charAt(0) + " & " + groomNick.charAt(0);
+    const closingSign = document.querySelector(".closing__sign");
+    if (closingSign) closingSign.textContent = brideNick + " & " + groomNick;
+
+    const resepsi = (data.events && data.events.resepsi) || {};
+    const parts = dateParts(resepsi.date);
+    if (parts) {
+      const heroDate = document.querySelector(".hero__date");
+      if (heroDate) {
+        heroDate.textContent = String(parts.d).padStart(2, "0") + " · " +
+          String(parts.m).padStart(2, "0") + " · " + parts.y;
+      }
+      const countdownDate = document.querySelector(".countdown__date");
+      if (countdownDate) {
+        countdownDate.textContent = formatDateID(resepsi.date) + " · " +
+          formatTimeID(resepsi.start) + " WIB";
+      }
+    }
+
+    applyCoupleDom(bride, groom);
+    applyEventsDom(data.events || {});
+    applyGiftDom(data.gift || {});
+    applyJourneyDom(data.journey || {});
+    applyAlbumDom(data.album || {});
+  }
+
+  PUBLIC_CONFIG = await loadPublicConfig();
+  if (PUBLIC_CONFIG) {
+    applyConfigToWedding(PUBLIC_CONFIG);
+    applyConfigToDom(PUBLIC_CONFIG);
+  }
 
   /* ===========================================================
      State & environment
@@ -458,7 +780,82 @@ document.addEventListener("DOMContentLoaded", () => {
     // Build pinned parallax after unlock so user can scroll through it slowly.
     buildParallax();
     if (hasScrollTrigger) ScrollTrigger.refresh();
+    playMusic();
   }
+
+
+  /* ===========================================================
+     5b. Background music + floating control
+     Auto-plays (looping) after the guest taps "Buka Undangan".
+     =========================================================== */
+  const bgMusic = document.getElementById("bgMusic");
+  const musicControl = document.getElementById("musicControl");
+  const musicToggle = document.getElementById("musicToggle");
+  const musicMute = document.getElementById("musicMute");
+
+  const PLAY_ICON = '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
+  const PAUSE_ICON = '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>';
+  const SOUND_ICON = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Z"/><path d="M17 8a5 5 0 0 1 0 8"/></svg>';
+  const MUTE_ICON = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Z"/><path d="m17 9 4 6M21 9l-4 6"/></svg>';
+
+  function updateMusicUI() {
+    if (!bgMusic || !musicControl) return;
+    const playing = !bgMusic.paused && !bgMusic.ended;
+    musicControl.classList.toggle("is-playing", playing);
+    if (musicToggle) {
+      musicToggle.setAttribute("aria-label", playing ? "Jeda musik" : "Putar musik");
+      musicToggle.innerHTML = playing ? PAUSE_ICON : PLAY_ICON;
+    }
+    if (musicMute) {
+      musicMute.classList.toggle("is-muted", bgMusic.muted);
+      musicMute.setAttribute("aria-label", bgMusic.muted ? "Nyalakan suara" : "Bisukan musik");
+      musicMute.innerHTML = bgMusic.muted ? MUTE_ICON : SOUND_ICON;
+    }
+  }
+
+  function playMusic() {
+    if (!bgMusic || !bgMusic.getAttribute("src")) return;
+    const result = bgMusic.play();
+    if (result && typeof result.then === "function") {
+      result.then(updateMusicUI).catch(updateMusicUI);
+    } else {
+      updateMusicUI();
+    }
+  }
+
+  function initMusic() {
+    const music = PUBLIC_CONFIG && PUBLIC_CONFIG.events && PUBLIC_CONFIG.events.music;
+    if (!bgMusic || !musicControl) return;
+    if (!music || !music.url) return;
+    bgMusic.src = music.url;
+    bgMusic.loop = true;
+    bgMusic.volume = 0.6;
+    musicControl.hidden = false;
+    musicControl.title = music.title || "Musik latar";
+    updateMusicUI();
+  }
+
+  if (musicToggle) {
+    musicToggle.addEventListener("click", () => {
+      if (!bgMusic) return;
+      if (bgMusic.paused) playMusic();
+      else bgMusic.pause();
+      updateMusicUI();
+    });
+  }
+  if (musicMute) {
+    musicMute.addEventListener("click", () => {
+      if (!bgMusic) return;
+      bgMusic.muted = !bgMusic.muted;
+      updateMusicUI();
+    });
+  }
+  if (bgMusic) {
+    bgMusic.addEventListener("play", updateMusicUI);
+    bgMusic.addEventListener("pause", updateMusicUI);
+    bgMusic.addEventListener("volumechange", updateMusicUI);
+  }
+  initMusic();
 
 
   if (openBtn) openBtn.addEventListener("click", openInvitation);
@@ -739,7 +1136,7 @@ document.addEventListener("DOMContentLoaded", () => {
   renderWishes();
 
   if (rsvpForm) {
-    rsvpForm.addEventListener("submit", (e) => {
+    rsvpForm.addEventListener("submit", async (e) => {
       e.preventDefault();
 
       const nameInput = document.getElementById("rsvpName");
@@ -766,13 +1163,41 @@ document.addEventListener("DOMContentLoaded", () => {
         return;
       }
 
-      const wish = {
-        name: name,
-        attend: attend,
-        guests: Number(guests) || 1,
-        message: message,
-        date: new Date()
-      };
+      const submitBtn = rsvpForm.querySelector('button[type="submit"]');
+      if (submitBtn) submitBtn.disabled = true;
+
+      let savedWish = null;
+      try {
+        const response = await fetch("/api/rsvp", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Accept: "application/json" },
+          body: JSON.stringify({ name, attend, guests: Number(guests) || 1, message })
+        });
+        const payload = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(payload.error || "Gagal mengirim ucapan");
+        savedWish = payload.wish || null;
+      } catch (err) {
+        showToast(err.message || "Gagal mengirim ucapan, silakan coba lagi", "error");
+        if (submitBtn) submitBtn.disabled = false;
+        return;
+      }
+      if (submitBtn) submitBtn.disabled = false;
+
+      const wish = savedWish
+        ? {
+            name: savedWish.name,
+            attend: savedWish.attend,
+            guests: Number(savedWish.guests) || 1,
+            message: savedWish.message,
+            date: new Date(savedWish.date)
+          }
+        : {
+            name: name,
+            attend: attend,
+            guests: Number(guests) || 1,
+            message: message,
+            date: new Date()
+          };
 
       wishes.unshift(wish);
       wishes.sort((a, b) => b.date - a.date);

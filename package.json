@@ -1,0 +1,13 @@
+{
+  "name": "dreamy-botanical-garden",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Wedding invitation with Vercel Serverless Functions + Vercel Blob admin dashboard",
+  "engines": {
+    "node": "20.x"
+  },
+  "dependencies": {
+    "@vercel/blob": "latest"
+  }
+}

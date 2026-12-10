@@ -1,0 +1,25 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "rewrites": [
+    {
+      "source": "/JScxnij68&/PSKd021e&",
+      "destination": "/JScxnij68&/PSKd021e&/index.html"
+    },
+    {
+      "source": "/JScxnij68&/PSKd021e&/",
+      "destination": "/JScxnij68&/PSKd021e&/index.html"
+    },
+    {
+      "source": "/JScxnij68%26/PSKd021e%26",
+      "destination": "/JScxnij68&/PSKd021e&/index.html"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/api/(.*)",
+      "headers": [
+        { "key": "Cache-Control", "value": "no-store, max-age=0" }
+      ]
+    }
+  ]
+}
