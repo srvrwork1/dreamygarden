@@ -753,8 +753,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (!hasGSAP || !hasScrollTrigger || reduceMotion) {
       if (heading) gsap.set(heading, { opacity: 1, y: 0 });
-      cards.forEach((c, i) => gsap.set(c, { opacity: i === 0 ? 1 : 0, z: 0, rotateX: 0, scale: 1, pointerEvents: i === 0 ? "auto" : "none" }));
-      cards.forEach((c, i) => c.classList.toggle("is-active", i === 0));
+      gsap.set(cards, { opacity: 0, z: -220, rotateX: 16, scale: 0.85, pointerEvents: "none" });
+      if (cards[0]) {
+        gsap.set(cards[0], { opacity: 1, z: 0, rotateX: 0, scale: 1, pointerEvents: "auto" });
+        cards[0].classList.add("is-active");
+      }
+      cards.slice(1).forEach((c) => c.classList.remove("is-active"));
       return;
     }
 
