@@ -753,7 +753,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (!hasGSAP || !hasScrollTrigger || reduceMotion) {
       if (heading) gsap.set(heading, { opacity: 1, y: 0 });
-      cards.forEach((c, i) => gsap.set(c, { opacity: i === 0 ? 1 : 0, z: 0, rotateX: 0, scale: 1 }));
+      cards.forEach((c, i) => gsap.set(c, { opacity: i === 0 ? 1 : 0, z: 0, rotateX: 0, scale: 1, pointerEvents: i === 0 ? "auto" : "none" }));
+      cards.forEach((c, i) => c.classList.toggle("is-active", i === 0));
       return;
     }
 
@@ -764,11 +765,9 @@ document.addEventListener("DOMContentLoaded", () => {
       if (fg) gsap.set(fg, { scale: 1, opacity: 1, force3D: true, rotation: 0.01, transformOrigin: "42% 52%" });
       if (heading) gsap.set(heading, { opacity: 1, y: 0, force3D: true });
 
-      cards.forEach((c, i) => {
-        if (i === 0) gsap.set(c, { opacity: 1, z: 0, rotateX: 0, scale: 1, force3D: true });
-        else gsap.set(c, { opacity: 0, z: -220, rotateX: 16, scale: 0.85, force3D: true });
-        c.classList.toggle("is-active", i === 0);
-      });
+      // All cards hidden initially (per requirement)
+      gsap.set(cards, { opacity: 0, z: -220, rotateX: 16, scale: 0.85, pointerEvents: "none", force3D: true });
+      cards.forEach((c) => c.classList.remove("is-active"));
 
       const tl = gsap.timeline({
         defaults: { ease: "none" },
@@ -809,7 +808,11 @@ document.addEventListener("DOMContentLoaded", () => {
       const exitDur = 0.10;
 
       const setActive = (idx) => {
-        cards.forEach((c, i) => c.classList.toggle("is-active", i === idx));
+        cards.forEach((c, i) => {
+          const active = i === idx;
+          c.classList.toggle("is-active", active);
+          c.style.pointerEvents = active ? "auto" : "none";
+        });
       };
 
       // Card 1 in
@@ -818,17 +821,17 @@ document.addEventListener("DOMContentLoaded", () => {
       }
       // Card 1 out -> Card 2
       if (cards[1]) {
-        tl.to(cards[0], { z: 80, scale: 1.06, opacity: 0, duration: exitDur, ease: "power2.in", onComplete: () => cards[0] && (cards[0].classList.remove("is-active")) }, "hOut+=0.02+=" + (enterDur + holdDur));
+        tl.to(cards[0], { z: 80, scale: 1.06, opacity: 0, duration: exitDur, ease: "power2.in", onComplete: () => { if (cards[0]) { cards[0].classList.remove("is-active"); cards[0].style.pointerEvents = "none"; } } }, "hOut+=0.02+=" + (enterDur + holdDur));
         tl.fromTo(cards[1], { z: -220, rotateX: 16, scale: 0.85, opacity: 0 }, { z: 0, rotateX: 0, scale: 1, opacity: 1, duration: enterDur, ease: "power2.out", onStart: () => setActive(1) }, "hOut+=0.02+=" + (enterDur + holdDur));
       }
       // Card 2 out -> Card 3
       if (cards[2]) {
-        tl.to(cards[1], { z: 80, scale: 1.06, opacity: 0, duration: exitDur, ease: "power2.in", onComplete: () => cards[1] && (cards[1].classList.remove("is-active")) }, "hOut+=0.02+=" + (enterDur + holdDur) * 2);
+        tl.to(cards[1], { z: 80, scale: 1.06, opacity: 0, duration: exitDur, ease: "power2.in", onComplete: () => { if (cards[1]) { cards[1].classList.remove("is-active"); cards[1].style.pointerEvents = "none"; } } }, "hOut+=0.02+=" + (enterDur + holdDur) * 2);
         tl.fromTo(cards[2], { z: -220, rotateX: 16, scale: 0.85, opacity: 0 }, { z: 0, rotateX: 0, scale: 1, opacity: 1, duration: enterDur, ease: "power2.out", onStart: () => setActive(2) }, "hOut+=0.02+=" + (enterDur + holdDur) * 2);
       }
       // Card 3 out -> Card 4
       if (cards[3]) {
-        tl.to(cards[2], { z: 80, scale: 1.06, opacity: 0, duration: exitDur, ease: "power2.in", onComplete: () => cards[2] && (cards[2].classList.remove("is-active")) }, "hOut+=0.02+=" + (enterDur + holdDur) * 3);
+        tl.to(cards[2], { z: 80, scale: 1.06, opacity: 0, duration: exitDur, ease: "power2.in", onComplete: () => { if (cards[2]) { cards[2].classList.remove("is-active"); cards[2].style.pointerEvents = "none"; } } }, "hOut+=0.02+=" + (enterDur + holdDur) * 3);
         tl.fromTo(cards[3], { z: -220, rotateX: 16, scale: 0.85, opacity: 0 }, { z: 0, rotateX: 0, scale: 1, opacity: 1, duration: enterDur, ease: "power2.out", onStart: () => setActive(3) }, "hOut+=0.02+=" + (enterDur + holdDur) * 3);
       }
     }, section);
