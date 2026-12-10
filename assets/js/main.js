@@ -89,7 +89,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   async function loadPublicConfig() {
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 1500);
+    const timer = setTimeout(() => controller.abort(), 8000);
     try {
       const response = await fetch("/api/data", {
         cache: "no-store",
@@ -396,11 +396,9 @@ document.addEventListener("DOMContentLoaded", async () => {
     applyAlbumDom(data.album || {});
   }
 
-  PUBLIC_CONFIG = await loadPublicConfig();
-  if (PUBLIC_CONFIG) {
-    applyConfigToWedding(PUBLIC_CONFIG);
-    applyConfigToDom(PUBLIC_CONFIG);
-  }
+  /* Start loading the dynamic config immediately, but don't block the gate or
+     the hero intro on the network. It is awaited before countdown/RSVP init. */
+  const configPromise = loadPublicConfig();
 
   /* ===========================================================
      State & environment
@@ -833,6 +831,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     musicControl.hidden = false;
     musicControl.title = music.title || "Musik latar";
     updateMusicUI();
+    if (opened) playMusic();
   }
 
   if (musicToggle) {
@@ -855,10 +854,17 @@ document.addEventListener("DOMContentLoaded", async () => {
     bgMusic.addEventListener("pause", updateMusicUI);
     bgMusic.addEventListener("volumechange", updateMusicUI);
   }
-  initMusic();
-
-
   if (openBtn) openBtn.addEventListener("click", openInvitation);
+
+  /* Load dynamic config after the gate is interactive, then apply it before
+     the countdown/RSVP sections are initialized. A slow API must never leave
+     the invitation locked or unresponsive. */
+  PUBLIC_CONFIG = await configPromise;
+  if (PUBLIC_CONFIG) {
+    applyConfigToWedding(PUBLIC_CONFIG);
+    applyConfigToDom(PUBLIC_CONFIG);
+  }
+  initMusic();
 
   /* ===========================================================
      6. Countdown + add to calendar

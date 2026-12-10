@@ -66,7 +66,7 @@
     </div>
 
     <div class="hero__gate">
-      <div class="gate-card intro-fade" id="gateCard">
+      <div class="gate-card" id="gateCard">
         <p class="gate-card__kepada">
           Kepada Yth.<br />
           <span>Bapak / Ibu / Saudara/i</span>
@@ -660,19 +660,23 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
   <!-- Main script -->
-  <script src="assets/js/main.js"></script>
+  <script src="assets/js/main.js?v=20261211"></script>
 
   <!-- Safety net: if the intro script never completes, reveal the page gracefully -->
   <script>
-    window.addEventListener("load", function () {
-      setTimeout(function () {
-        var b = document.body;
-        if (b && b.classList.contains("intro-pending")) {
-          b.classList.remove("intro-pending", "is-locked");
-          document.documentElement.classList.remove("is-locked");
-        }
-      }, 6000);
-    });
+    setTimeout(function () {
+      var b = document.body;
+      if (!b || !b.classList.contains("intro-pending")) return;
+      b.classList.remove("intro-pending", "is-locked");
+      document.documentElement.classList.remove("is-locked");
+      document.querySelectorAll(".intro-fade, .hero__layer").forEach(function (el) {
+        el.style.opacity = "";
+        el.style.transform = "";
+        el.style.translate = "";
+        el.style.scale = "";
+        el.style.rotate = "";
+      });
+    }, 3500);
   </script>
 
   <noscript>
