@@ -1007,6 +1007,7 @@ body.intro-pending .intro-fade {
   pointer-events: none;
 }
 .journey-card.is-active {
+  opacity: 1;
   pointer-events: auto;
 }
 .journey-card__year {
