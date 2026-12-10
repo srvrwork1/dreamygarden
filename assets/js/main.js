@@ -718,57 +718,120 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   /* ===========================================================
-     10. Our Journey - timeline progress
+     10. Our Journey - 3D Fly-Through + card sequence + tilt
      =========================================================== */
   function initJourney() {
     const section = document.getElementById("our-journey");
     if (!section) return;
-    const line = section.querySelector(".timeline__progress");
-    const items = Array.from(section.querySelectorAll(".timeline__item"));
 
-    // Mobile/touch: tap to highlight a card
-    const activate = (el) => {
-      items.forEach((it) => it.classList.toggle("is-active", it === el));
-    };
-    items.forEach((item) => {
-      const card = item.querySelector(".timeline__card");
-      if (!card) return;
-      card.addEventListener("click", () => activate(item));
-      card.addEventListener("touchstart", () => activate(item), { passive: true });
+    const bg = section.querySelector(".journey__layer--bg");
+    const mid = section.querySelector(".journey__layer--mid");
+    const fg = section.querySelector(".journey__layer--fg");
+    const heading = section.querySelector("#journeyHeading");
+    const cards = Array.from(section.querySelectorAll("[data-journey-card]"));
+
+    // Mouse tilt (Gaya B)
+    cards.forEach((card) => {
+      card.addEventListener("mousemove", (e) => {
+        const rect = card.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        const dx = (e.clientX - cx) / (rect.width / 2);
+        const dy = (e.clientY - cy) / (rect.height / 2);
+        const rotY = Math.max(-6, Math.min(6, dx * 6));
+        const rotX = Math.max(-6, Math.min(6, -dy * 6));
+        gsap.to(card, { rotateX: rotX, rotateY: rotY, duration: 0.35, ease: "power2.out", overwrite: "auto" });
+        card.style.borderColor = "rgba(200, 169, 106, 0.85)";
+        card.style.boxShadow = "0 30px 80px -40px rgba(0,0,0,0.8), 0 0 28px rgba(200,169,106,0.25)";
+      });
+      card.addEventListener("mouseleave", () => {
+        gsap.to(card, { rotateX: 0, rotateY: 0, duration: 0.5, ease: "power3.out", overwrite: "auto" });
+        card.style.borderColor = "";
+        card.style.boxShadow = "";
+      });
     });
 
     if (!hasGSAP || !hasScrollTrigger || reduceMotion) {
-      if (line) line.style.transform = "scaleY(1)";
+      if (heading) gsap.set(heading, { opacity: 1, y: 0 });
+      cards.forEach((c, i) => gsap.set(c, { opacity: i === 0 ? 1 : 0, z: 0, rotateX: 0, scale: 1 }));
       return;
     }
 
-    if (line) {
-      gsap.fromTo(
-        line,
-        { scaleY: 0 },
-        {
-          scaleY: 1,
-          ease: "none",
-          scrollTrigger: {
-            trigger: section.querySelector(".timeline"),
-            start: "top 75%",
-            end: "bottom 60%",
-            scrub: 0.6
-          }
-        }
-      );
-    }
+    gsap.context(() => {
+      // Initial states
+      if (bg) gsap.set(bg, { scale: 1, force3D: true, rotation: 0.01, transformOrigin: "42% 52%" });
+      if (mid) gsap.set(mid, { scale: 1, yPercent: 0, opacity: 1, force3D: true, rotation: 0.01, transformOrigin: "42% 52%" });
+      if (fg) gsap.set(fg, { scale: 1, opacity: 1, force3D: true, rotation: 0.01, transformOrigin: "42% 52%" });
+      if (heading) gsap.set(heading, { opacity: 1, y: 0, force3D: true });
 
-    // Subtle node activation as each item enters
-    items.forEach((item) => {
-      ScrollTrigger.create({
-        trigger: item,
-        start: "top 78%",
-        end: "bottom 45%",
-        onEnter: () => activate(item),
-        onEnterBack: () => activate(item)
+      cards.forEach((c, i) => {
+        if (i === 0) gsap.set(c, { opacity: 1, z: 0, rotateX: 0, scale: 1, force3D: true });
+        else gsap.set(c, { opacity: 0, z: -220, rotateX: 16, scale: 0.85, force3D: true });
+        c.classList.toggle("is-active", i === 0);
       });
-    });
+
+      const tl = gsap.timeline({
+        defaults: { ease: "none" },
+        scrollTrigger: {
+          trigger: section,
+          start: "top top",
+          end: "+=3400",
+          pin: true,
+          pinSpacing: true,
+          anticipatePin: 1,
+          scrub: 1.5,
+          invalidateOnRefresh: true
+        }
+      });
+
+      // Layers fly-through
+      if (bg) tl.to(bg, { scale: 1.28, force3D: true }, 0);
+      if (mid) {
+        tl.to(mid, { scale: 1.85, yPercent: 14, force3D: true }, 0);
+        tl.to(mid, { opacity: 0 }, 0.8);
+      }
+      if (fg) {
+        tl.to(fg, { scale: 2.9, force3D: true }, 0);
+        tl.to(fg, { opacity: 0 }, 0.5);
+      }
+
+      // Heading
+      if (heading) {
+        tl.to(heading, { opacity: 0, y: -30, force3D: true }, 0);
+        tl.addLabel("hOut", 0.15);
+      } else {
+        tl.addLabel("hOut", 0.15);
+      }
+
+      // Cards sequence by labels
+      const enterDur = 0.10;
+      const holdDur = 0.12;
+      const exitDur = 0.10;
+
+      const setActive = (idx) => {
+        cards.forEach((c, i) => c.classList.toggle("is-active", i === idx));
+      };
+
+      // Card 1 in
+      if (cards[0]) {
+        tl.fromTo(cards[0], { z: -220, rotateX: 16, scale: 0.85, opacity: 0 }, { z: 0, rotateX: 0, scale: 1, opacity: 1, duration: enterDur, ease: "power2.out", onStart: () => setActive(0) }, "hOut+=0.02");
+      }
+      // Card 1 out -> Card 2
+      if (cards[1]) {
+        tl.to(cards[0], { z: 80, scale: 1.06, opacity: 0, duration: exitDur, ease: "power2.in", onComplete: () => cards[0] && (cards[0].classList.remove("is-active")) }, "hOut+=0.02+=" + (enterDur + holdDur));
+        tl.fromTo(cards[1], { z: -220, rotateX: 16, scale: 0.85, opacity: 0 }, { z: 0, rotateX: 0, scale: 1, opacity: 1, duration: enterDur, ease: "power2.out", onStart: () => setActive(1) }, "hOut+=0.02+=" + (enterDur + holdDur));
+      }
+      // Card 2 out -> Card 3
+      if (cards[2]) {
+        tl.to(cards[1], { z: 80, scale: 1.06, opacity: 0, duration: exitDur, ease: "power2.in", onComplete: () => cards[1] && (cards[1].classList.remove("is-active")) }, "hOut+=0.02+=" + (enterDur + holdDur) * 2);
+        tl.fromTo(cards[2], { z: -220, rotateX: 16, scale: 0.85, opacity: 0 }, { z: 0, rotateX: 0, scale: 1, opacity: 1, duration: enterDur, ease: "power2.out", onStart: () => setActive(2) }, "hOut+=0.02+=" + (enterDur + holdDur) * 2);
+      }
+      // Card 3 out -> Card 4
+      if (cards[3]) {
+        tl.to(cards[2], { z: 80, scale: 1.06, opacity: 0, duration: exitDur, ease: "power2.in", onComplete: () => cards[2] && (cards[2].classList.remove("is-active")) }, "hOut+=0.02+=" + (enterDur + holdDur) * 3);
+        tl.fromTo(cards[3], { z: -220, rotateX: 16, scale: 0.85, opacity: 0 }, { z: 0, rotateX: 0, scale: 1, opacity: 1, duration: enterDur, ease: "power2.out", onStart: () => setActive(3) }, "hOut+=0.02+=" + (enterDur + holdDur) * 3);
+      }
+    }, section);
   }
 
   /* ===========================================================

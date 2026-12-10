@@ -282,57 +282,40 @@
     </section>
 
     <!-- =========================================================== -->
-    <!-- SECTION 4 — OUR JOURNEY (timeline cards)                     -->
+    <!-- SECTION 4 — OUR JOURNEY (3D Fly-Through)                     -->
     <!-- =========================================================== -->
-    <section id="our-journey" class="journey section--journey" aria-labelledby="journeyTitle">
-      <div class="journey__glow journey__glow--a" aria-hidden="true"></div>
-      <div class="journey__glow journey__glow--b" aria-hidden="true"></div>
-      <div class="wrap">
-        <header class="section-head section-head--light" data-slide-up>
+    <section id="our-journey" class="journey" aria-labelledby="journeyTitle">
+      <div class="journey__scene" aria-hidden="true">
+        <img class="journey__layer journey__layer--bg" src="assets/images/journey-bg.jpeg" alt="" decoding="async" />
+        <img class="journey__layer journey__layer--mid" src="assets/images/journey-mid.png" alt="" decoding="async" />
+        <img class="journey__layer journey__layer--fg" src="assets/images/journey-fg.png" alt="" decoding="async" />
+      </div>
+      <div class="journey__content" aria-live="polite">
+        <header class="journey__heading" id="journeyHeading">
           <p class="eyebrow eyebrow--light">Our Journey</p>
           <h2 class="section-title journey__title" id="journeyTitle">Kisah Perjalanan Kami</h2>
-          <p class="section-sub journey__sub">Setiap langkah membawa kami pada satu tujuan &mdash; sebuah janji untuk saling menjaga seumur hidup.</p>
+          <p class="journey__sub">Setiap langkah membawa kami pada satu tujuan &mdash; sebuah janji untuk saling menjaga seumur hidup.</p>
         </header>
-
-        <div class="timeline" id="journeyTimeline">
-          <div class="timeline__line" aria-hidden="true">
-            <span class="timeline__progress" id="journeyLineProgress"></span>
-          </div>
-
-          <article class="timeline__item" data-slide-up>
-            <span class="timeline__node" aria-hidden="true"><span class="timeline__node-dot"></span></span>
-            <div class="timeline__card">
-              <span class="timeline__year">2019</span>
-              <h3 class="timeline__title">Pertemuan Pertama</h3>
-              <p class="timeline__text">Di sebuah acara kampus, takdir mempertemukan kami dalam percakapan yang tak terduga. Sejak hari itu, nama satu sama lain tak pernah lepas dari ingatan.</p>
-            </div>
+        <div class="journey__cards">
+          <article class="journey-card is-active" data-journey-card>
+            <span class="journey-card__year">2019</span>
+            <h3 class="journey-card__title">Pertemuan Pertama</h3>
+            <p class="journey-card__text">Di sebuah acara kampus, takdir mempertemukan kami dalam percakapan yang tak terduga. Sejak hari itu, nama satu sama lain tak pernah lepas dari ingatan.</p>
           </article>
-
-          <article class="timeline__item" data-slide-up>
-            <span class="timeline__node" aria-hidden="true"><span class="timeline__node-dot"></span></span>
-            <div class="timeline__card">
-              <span class="timeline__year">2021</span>
-              <h3 class="timeline__title">Memilih Berjalan Bersama</h3>
-              <p class="timeline__text">Melewati suka dan duka, kami memutuskan untuk saling menggenggam tangan dan menapaki perjalanan yang sama, menuju masa depan yang kami impikan.</p>
-            </div>
+          <article class="journey-card" data-journey-card>
+            <span class="journey-card__year">2021</span>
+            <h3 class="journey-card__title">Memilih Berjalan Bersama</h3>
+            <p class="journey-card__text">Melewati suka dan duka, kami memutuskan untuk saling menggenggam tangan dan menapaki perjalanan yang sama, menuju masa depan yang kami impikan.</p>
           </article>
-
-          <article class="timeline__item" data-slide-up>
-            <span class="timeline__node" aria-hidden="true"><span class="timeline__node-dot"></span></span>
-            <div class="timeline__card">
-              <span class="timeline__year">2024</span>
-              <h3 class="timeline__title">Lamaran</h3>
-              <p class="timeline__text">Di hadapan keluarga tercinta, Daffa menyatakan niat baiknya untuk meminang Risa. Sebuah momen yang penuh haru, doa, dan rasa syukur yang mendalam.</p>
-            </div>
+          <article class="journey-card" data-journey-card>
+            <span class="journey-card__year">2024</span>
+            <h3 class="journey-card__title">Lamaran</h3>
+            <p class="journey-card__text">Di hadapan keluarga tercinta, Daffa menyatakan niat baiknya untuk meminang Risa. Sebuah momen yang penuh haru, doa, dan rasa syukur yang mendalam.</p>
           </article>
-
-          <article class="timeline__item" data-slide-up>
-            <span class="timeline__node" aria-hidden="true"><span class="timeline__node-dot"></span></span>
-            <div class="timeline__card">
-              <span class="timeline__year">2026</span>
-              <h3 class="timeline__title">Menuju Halal</h3>
-              <p class="timeline__text">Dengan izin dan doa dari orang-orang tercinta, kami melangkah ke jenjang pernikahan, mengikat janji suci untuk sehidup semati.</p>
-            </div>
+          <article class="journey-card" data-journey-card>
+            <span class="journey-card__year">2026</span>
+            <h3 class="journey-card__title">Menuju Halal</h3>
+            <p class="journey-card__text">Dengan izin dan doa dari orang-orang tercinta, kami melangkah ke jenjang pernikahan, mengikat janji suci untuk sehidup semati.</p>
           </article>
         </div>
       </div>

@@ -913,45 +913,135 @@ body.intro-pending .intro-fade {
   line-height: 1.6;
 }
 
-/* ---------- 7. Our Journey (timeline cards) ---------- */
-#our-journey.section--journey {
+/* ---------- 7. Our Journey (3D Fly-Through) ---------- */
+#our-journey.journey {
   position: relative;
+  width: 100%;
+  height: 100vh;
+  min-height: 100vh;
   overflow: hidden;
-  padding: clamp(4.5rem, 9vw, 7.5rem) 0;
-  background: linear-gradient(180deg, #2f3e34 0%, #3a4a3e 48%, #2f3e34 100%);
+  background-color: #2f3e34;
   color: #F5F2EB;
   isolation: isolate;
   z-index: 1;
 }
-.journey__glow {
+.journey__scene {
   position: absolute;
-  border-radius: 50%;
+  inset: 0;
+  z-index: 1;
   pointer-events: none;
-  filter: blur(2px);
-  z-index: 0;
 }
-.journey__glow--a {
-  width: min(560px, 70vw);
-  height: min(560px, 70vw);
-  top: 8%;
-  left: 50%;
-  transform: translateX(-50%);
-  background: radial-gradient(circle at center, rgba(200, 169, 106, 0.18) 0%, rgba(200, 169, 106, 0.06) 35%, transparent 72%);
+.journey__layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform-origin: 42% 52%;
+  will-change: transform, opacity;
+  pointer-events: none;
+  user-select: none;
+  transform: translate3d(0, 0, 0);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
 }
-.journey__glow--b {
-  width: min(420px, 55vw);
-  height: min(420px, 55vw);
-  bottom: 10%;
-  right: 8%;
-  background: radial-gradient(circle at center, rgba(245, 242, 235, 0.08) 0%, rgba(245, 242, 235, 0.02) 35%, transparent 72%);
+.journey__layer--bg { z-index: 1; }
+.journey__layer--mid { z-index: 2; }
+.journey__layer--fg { z-index: 3; }
+.journey__content {
+  position: relative;
+  z-index: 10;
+  width: min(1100px, 92%);
+  margin-inline: auto;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  perspective: 1200px;
+  transform-style: preserve-3d;
+  padding: clamp(1.5rem, 4vw, 3rem) 0;
 }
-#our-journey .wrap { position: relative; z-index: 2; }
-.section-head--light .section-title,
-.section-head--light .section-sub { color: #F5F2EB; }
-.section-head--light .eyebrow--light { color: #C8A96A; }
-.section-head--light .eyebrow--light::before,
-.section-head--light .eyebrow--light::after { background: rgba(200, 169, 106, 0.55); }
-.section-head--light .section-sub { color: rgba(245, 242, 235, 0.82); }
+.journey__heading {
+  text-align: center;
+  max-width: 720px;
+  margin: 0 auto 1.5rem;
+  will-change: transform, opacity;
+}
+.journey__heading .eyebrow--light { color: #C8A96A; }
+.journey__heading .eyebrow--light::before,
+.journey__heading .eyebrow--light::after { background: rgba(200, 169, 106, 0.55); }
+.journey__title {
+  color: #F5F2EB !important;
+}
+.journey__sub {
+  margin: 1rem auto 0;
+  color: rgba(245, 242, 235, 0.85);
+  font-size: clamp(0.95rem, 2.2vw, 1.05rem);
+  line-height: 1.8;
+  font-weight: 300;
+}
+.journey__cards {
+  position: relative;
+  width: min(760px, 96vw);
+  min-height: clamp(260px, 40vh, 380px);
+  transform-style: preserve-3d;
+}
+.journey-card {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: clamp(1.5rem, 4vw, 2.5rem) clamp(1.5rem, 4vw, 3rem);
+  border-radius: 18px;
+  border: 1px solid rgba(200, 169, 106, 0.45);
+  background: rgba(28, 38, 32, 0.72);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 30px 80px -40px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  color: #F5F2EB;
+  will-change: transform, opacity;
+  transform-style: preserve-3d;
+  opacity: 0;
+  pointer-events: none;
+}
+.journey-card.is-active {
+  pointer-events: auto;
+}
+.journey-card__year {
+  display: inline-flex;
+  align-self: flex-start;
+  padding: 0.35rem 0.85rem;
+  margin-bottom: 1rem;
+  font-size: 0.68rem;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: #E6D2A8;
+  background: rgba(200, 169, 106, 0.12);
+  border: 1px solid rgba(200, 169, 106, 0.42);
+  border-radius: 999px;
+}
+.journey-card__title {
+  margin: 0;
+  font-family: var(--serif, "Cormorant Garamond", Georgia, serif);
+  font-size: clamp(1.65rem, 4vw, 2.35rem);
+  font-weight: 500;
+  line-height: 1.2;
+  color: #F5F2EB;
+}
+.journey-card__text {
+  margin: 1rem 0 0;
+  font-size: clamp(0.95rem, 2.2vw, 1.1rem);
+  line-height: 1.85;
+  color: rgba(245, 242, 235, 0.88);
+}
+.journey-card:hover,
+.journey-card:focus-within {
+  border-color: rgba(200, 169, 106, 0.85);
+  box-shadow: 0 30px 80px -40px rgba(0, 0, 0, 0.8), 0 0 28px rgba(200, 169, 106, 0.18);
+}
 
 .timeline {
   position: relative;
