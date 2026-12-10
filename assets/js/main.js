@@ -772,75 +772,42 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   /* ===========================================================
-     11. Scroll reveal for sections (below Hero)
+     11. Aggressive Slide-Up on Scroll (GSAP + ScrollTrigger)
      =========================================================== */
-  function initReveal() {
+  function initAggressiveSlideUp() {
     if (!hasGSAP || !hasScrollTrigger || reduceMotion) return;
 
-    const revealConfig = {
-      y: 45,
-      opacity: 0,
-      duration: 0.75,
-      ease: "power3.out"
-    };
+    const targets = Array.from(document.querySelectorAll("[data-slide-up]"));
+    if (!targets.length) return;
 
-    const groups = [
-      ".couple-grid",
-      ".countdown",
-      ".events__grid",
-      ".timeline",
-      ".gallery__grid",
-      ".gift__grid",
-      ".rsvp-grid",
-      ".closing__quote"
-    ];
+    targets.forEach((el) => {
+      // Skip hero/header area just in case
+      if (el.closest("#hero") || el.closest("header.hero") || el.closest(".hero")) return;
 
-    const grouped = new Set();
+      gsap.set(el, { opacity: 0, y: 80, willChange: "transform, opacity" });
 
-    groups.forEach((selector) => {
-      document.querySelectorAll(selector).forEach((container) => {
-        const children = Array.from(container.children).filter((el) =>
-          el.classList && (el.classList.contains("reveal") || el.classList.contains("countdown__box") || el.classList.contains("countdown__sep") || el.classList.contains("event-card") || el.classList.contains("gift-card") || el.classList.contains("gallery__item") || el.classList.contains("timeline__item") || el.classList.contains("profile") || el.classList.contains("couple__amp") || el.classList.contains("rsvp-form") || el.classList.contains("wishes"))
-        );
-        // Fallback: if no marked children, use direct children that aren't decorative
-        const targets = children.length ? children : Array.from(container.children);
-        if (!targets.length) return;
-        targets.forEach((el) => grouped.add(el));
-        // prevent double-animating a container that is itself a .reveal
-        if (container.classList && container.classList.contains('reveal')) grouped.add(container);
-
-        gsap.from(targets, {
-          ...revealConfig,
-          stagger: 0.12,
-          scrollTrigger: {
-            trigger: container,
-            start: "top 88%",
-            toggleActions: "play none none reset",
-            once: false
-          }
-        });
-      });
-    });
-
-    // Remaining reveal elements (section heads etc.) not inside grouped containers
-    gsap.utils.toArray(".reveal").forEach((el) => {
-      if (grouped.has(el)) return;
-      // skip anything inside hero/header
-      if (el.closest(".hero") || el.closest(".site-header")) return;
-      gsap.from(el, {
-        ...revealConfig,
-        scrollTrigger: {
-          trigger: el,
-          start: "top 88%",
-          toggleActions: "play none none reset",
-          once: false
+      ScrollTrigger.create({
+        trigger: el,
+        start: "top 90%",
+        end: "bottom 10%",
+        onEnter: () => {
+          gsap.to(el, {
+            opacity: 1,
+            y: 0,
+            duration: 0.8,
+            ease: "power3.out",
+            overwrite: "auto"
+          });
+        },
+        onLeaveBack: () => {
+          gsap.set(el, { opacity: 0, y: 80, overwrite: "auto" });
         }
       });
     });
   }
 
   initJourney();
-  initReveal();
+  initAggressiveSlideUp();
 
   // Recalculate trigger positions once all images have loaded.
   window.addEventListener("load", () => {
