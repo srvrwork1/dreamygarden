@@ -1764,6 +1764,50 @@ body.intro-pending .intro-fade {
   }
 }
 
+/* Mobile hero: stable viewport + portrait framing for the 16:9 layers */
+@media (max-width: 768px) {
+  .hero {
+    height: 100vh;
+    height: 100dvh;
+  }
+  .hero__layer--bg {
+    object-position: 50% 45%;
+  }
+  .hero__layer--tanaman {
+    object-position: 22% center;
+  }
+  .hero__layer--airmancur {
+    object-position: 82% center;
+  }
+  .hero__layer--bungarumput {
+    height: 125%;
+    object-fit: cover;
+    object-position: top center;
+  }
+  .hero__layer--daunranting {
+    object-position: center top;
+  }
+  .hero__content {
+    width: min(90vw, 420px);
+    padding: 3.4rem 0 2.4rem;
+    margin-top: -4vh;
+  }
+  .hero__eyebrow {
+    font-size: clamp(0.64rem, 2.7vw, 0.8rem);
+    letter-spacing: 0.46em;
+  }
+  .hero__monogram {
+    font-size: clamp(3.2rem, 18vw, 5.4rem);
+  }
+  .hero__names {
+    font-size: clamp(1.45rem, 7vw, 2.2rem);
+  }
+  .hero__date {
+    font-size: clamp(0.66rem, 2.8vw, 0.8rem);
+    letter-spacing: 0.34em;
+  }
+}
+
 @media (max-width: 720px) {
   .gallery__grid {
     grid-template-columns: repeat(2, 1fr);

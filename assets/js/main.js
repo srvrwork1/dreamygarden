@@ -94,6 +94,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
   if (hasGSAP && hasScrollTrigger) {
     gsap.registerPlugin(ScrollTrigger);
+    // Mobile browsers resize the viewport when the address bar shows/hides;
+    // ignore those so pinned triggers don't jitter or recalculate.
+    ScrollTrigger.config({ ignoreMobileResize: true });
   }
 
   /* ===========================================================
@@ -171,7 +174,9 @@ document.addEventListener("DOMContentLoaded", () => {
   function createHeroParticles() {
     const container = document.getElementById("heroParticles");
     if (!container || container.childElementCount) return;
-    for (let i = 0; i < 15; i++) {
+    // Mobile: ~40% fewer particles to keep the compositor at 60fps.
+    const count = window.innerWidth <= 768 ? 9 : 15;
+    for (let i = 0; i < count; i++) {
       const p = document.createElement("span");
       p.className = "hero__particle";
       const size = 2 + Math.random() * 3.5;
@@ -284,72 +289,145 @@ document.addEventListener("DOMContentLoaded", () => {
     if (parallaxBuilt || !hasGSAP || !hasScrollTrigger || !hero || reduceMotion) return;
     parallaxBuilt = true;
 
-    gsap.context(() => {
-      // One pinned timeline = slow cinematic scroll, no stutter, no conflicting triggers.
-      const tl = gsap.timeline({
-        defaults: { ease: "none" },
-        scrollTrigger: {
-          trigger: hero,
-          start: "top top",
-          end: "+=140%",
-          scrub: 2.2,
-          pin: true,
-          anticipatePin: 1,
-          invalidateOnRefresh: true
+    const mm = gsap.matchMedia();
+
+    // Desktop: unchanged cinematic pinned parallax.
+    mm.add("(min-width: 769px)", () => {
+      gsap.context(() => {
+        // One pinned timeline = slow cinematic scroll, no stutter, no conflicting triggers.
+        const tl = gsap.timeline({
+          defaults: { ease: "none" },
+          scrollTrigger: {
+            trigger: hero,
+            start: "top top",
+            end: "+=140%",
+            scrub: 2.2,
+            pin: true,
+            anticipatePin: 1,
+            invalidateOnRefresh: true
+          }
+        });
+
+        // Background: moves DOWN very slowly (farthest). Oversized so no dark edge ever shows.
+        if (heroLayers.bg) {
+          tl.fromTo(heroLayers.bg,
+            { yPercent: 0, scale: 1.18, force3D: true, rotation: 0.01 },
+            { yPercent: 5, scale: 1.14, force3D: true, rotation: 0.01 },
+            0
+          );
         }
-      });
 
-      // Background: moves DOWN very slowly (farthest). Oversized so no dark edge ever shows.
-      if (heroLayers.bg) {
-        tl.fromTo(heroLayers.bg,
-          { yPercent: 0, scale: 1.18, force3D: true, rotation: 0.01 },
-          { yPercent: 5, scale: 1.14, force3D: true, rotation: 0.01 },
-          0
-        );
-      }
+        // Middle layers: move UP slowly (separated depth). Start lowered so bases sit behind bungarumput at scroll=0.
+        if (heroLayers.tanaman) {
+          tl.fromTo(heroLayers.tanaman,
+            { yPercent: 6, force3D: true, rotation: 0.01 },
+            { yPercent: 0, force3D: true, rotation: 0.01 },
+            0
+          );
+        }
+        if (heroLayers.airmancur) {
+          tl.fromTo(heroLayers.airmancur,
+            { yPercent: 3, force3D: true, rotation: 0.01 },
+            { yPercent: -5, force3D: true, rotation: 0.01 },
+            0
+          );
+        }
 
-      // Middle layers: move UP slowly (separated depth). Start lowered so bases sit behind bungarumput at scroll=0.
-      if (heroLayers.tanaman) {
-        tl.fromTo(heroLayers.tanaman,
-          { yPercent: 6, force3D: true, rotation: 0.01 },
-          { yPercent: 0, force3D: true, rotation: 0.01 },
-          0
-        );
-      }
-      if (heroLayers.airmancur) {
-        tl.fromTo(heroLayers.airmancur,
-          { yPercent: 3, force3D: true, rotation: 0.01 },
-          { yPercent: -5, force3D: true, rotation: 0.01 },
-          0
-        );
-      }
+        // Front layers: move UP faster, covering middle bases as scroll progresses.
+        // Full-image layer (height:auto), bottom-anchored with bleed: moving up cannot expose bottom gap.
+        if (heroLayers.bungarumput) {
+          tl.fromTo(heroLayers.bungarumput,
+            { yPercent: 0, scale: 1, force3D: true, rotation: 0.01 },
+            { yPercent: -15, scale: 1, force3D: true, rotation: 0.01 },
+            0
+          );
+        }
+        if (heroLayers.daunranting) {
+          tl.fromTo(heroLayers.daunranting,
+            { yPercent: 0, scale: 1, force3D: true, rotation: 0.01 },
+            { yPercent: -18, scale: 1, force3D: true, rotation: 0.01 },
+            0
+          );
+        }
 
-      // Front layers: move UP faster, covering middle bases as scroll progresses.
-      // Full-image layer (height:auto), bottom-anchored with bleed: moving up cannot expose bottom gap.
-      if (heroLayers.bungarumput) {
-        tl.fromTo(heroLayers.bungarumput,
-          { yPercent: 0, scale: 1, force3D: true, rotation: 0.01 },
-          { yPercent: -15, scale: 1, force3D: true, rotation: 0.01 },
-          0
-        );
-      }
-      if (heroLayers.daunranting) {
-        tl.fromTo(heroLayers.daunranting,
-          { yPercent: 0, scale: 1, force3D: true, rotation: 0.01 },
-          { yPercent: -18, scale: 1, force3D: true, rotation: 0.01 },
-          0
-        );
-      }
+        // Hero text (z-index 3, middle layer): sinks down behind bungarumput as it rises.
+        if (heroLayers.text) {
+          tl.fromTo(heroLayers.text,
+            { yPercent: 0, opacity: 1, force3D: true, rotation: 0.01 },
+            { yPercent: 35, opacity: 0.85, force3D: true, rotation: 0.01 },
+            0
+          );
+        }
+      }, hero);
+    });
 
-      // Hero text (z-index 3, middle layer): sinks down behind bungarumput as it rises.
-      if (heroLayers.text) {
-        tl.fromTo(heroLayers.text,
-          { yPercent: 0, opacity: 1, force3D: true, rotation: 0.01 },
-          { yPercent: 35, opacity: 0.85, force3D: true, rotation: 0.01 },
-          0
-        );
-      }
-    }, hero);
+    // Mobile portrait: shorter, touch-tuned scroll with the same depth hierarchy.
+    mm.add("(max-width: 768px)", () => {
+      gsap.context(() => {
+        const tl = gsap.timeline({
+          defaults: { ease: "none" },
+          scrollTrigger: {
+            trigger: hero,
+            start: "top top",
+            end: "+=95%",
+            scrub: 1.4,
+            pin: true,
+            anticipatePin: 1,
+            invalidateOnRefresh: true
+          }
+        });
+
+        // Background: slowest, drifts down.
+        if (heroLayers.bg) {
+          tl.fromTo(heroLayers.bg,
+            { yPercent: 0, scale: 1.18, force3D: true, rotation: 0.01 },
+            { yPercent: 4, scale: 1.14, force3D: true, rotation: 0.01 },
+            0
+          );
+        }
+
+        // Middle layers: rise slowly.
+        if (heroLayers.tanaman) {
+          tl.fromTo(heroLayers.tanaman,
+            { yPercent: 6, force3D: true, rotation: 0.01 },
+            { yPercent: -5, force3D: true, rotation: 0.01 },
+            0
+          );
+        }
+        if (heroLayers.airmancur) {
+          tl.fromTo(heroLayers.airmancur,
+            { yPercent: 3, force3D: true, rotation: 0.01 },
+            { yPercent: -7, force3D: true, rotation: 0.01 },
+            0
+          );
+        }
+
+        // Front layers: rise faster.
+        if (heroLayers.bungarumput) {
+          tl.fromTo(heroLayers.bungarumput,
+            { yPercent: 0, scale: 1, force3D: true, rotation: 0.01 },
+            { yPercent: -16, scale: 1, force3D: true, rotation: 0.01 },
+            0
+          );
+        }
+        if (heroLayers.daunranting) {
+          tl.fromTo(heroLayers.daunranting,
+            { yPercent: 0, scale: 1, force3D: true, rotation: 0.01 },
+            { yPercent: -14, scale: 1, force3D: true, rotation: 0.01 },
+            0
+          );
+        }
+
+        // Hero text sinks down behind bungarumput.
+        if (heroLayers.text) {
+          tl.fromTo(heroLayers.text,
+            { yPercent: 0, opacity: 1, force3D: true, rotation: 0.01 },
+            { yPercent: 26, opacity: 0.85, force3D: true, rotation: 0.01 },
+            0
+          );
+        }
+      }, hero);
+    });
   }
 
 
