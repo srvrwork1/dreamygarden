@@ -8,6 +8,6 @@
     "node": "26.x"
   },
   "dependencies": {
-    "@vercel/blob": "latest"
+    "@vercel/blob": "^2.9.0"
   }
 }

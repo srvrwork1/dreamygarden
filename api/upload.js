@@ -1,4 +1,5 @@
-import { handleUpload } from "@vercel/blob/client";
+import { issueSignedToken } from "@vercel/blob";
+import { handleUploadPresigned } from "@vercel/blob/client";
 import { getSession } from "../lib/auth.js";
 
 const MAX_BYTES = 8 * 1024 * 1024;
@@ -27,6 +28,8 @@ const AUDIO_TYPES = [
 const IMAGE_EXT = /\.(png|jpe?g|webp|gif|avif)$/i;
 const AUDIO_EXT = /\.(mp3|wav|ogg|m4a)$/i;
 
+/* Browser uploads go through Vercel Signed URLs (presigned PUT), which work
+   with OIDC — no long-lived BLOB_READ_WRITE_TOKEN required. */
 export default async function handler(req, res) {
   if (req.method !== "POST") {
     res.status(405).json({ error: "Method not allowed" });
@@ -34,13 +37,11 @@ export default async function handler(req, res) {
   }
 
   try {
-    const jsonResponse = await handleUpload({
+    const jsonResponse = await handleUploadPresigned({
       body: req.body,
       request: req,
-      onBeforeGenerateToken: async (pathname) => {
-        // Only client-token requests are gated by the admin session. The
-        // onUploadCompleted callback is invoked by Vercel Blob itself and has
-        // no cookie, so it must not require a session.
+      getSignedToken: async (pathname) => {
+        // Authorize here: only logged-in admins may request an upload URL.
         const session = getSession(req);
         if (!session) {
           throw new Error("Unauthorized");
@@ -51,10 +52,25 @@ export default async function handler(req, res) {
         if (!isImage && !isAudio) {
           throw new Error("Tipe file tidak diizinkan. Gunakan gambar atau audio.");
         }
-        return {
-          allowedContentTypes: isAudio ? AUDIO_TYPES : IMAGE_TYPES,
+
+        const allowedContentTypes = isAudio ? AUDIO_TYPES : IMAGE_TYPES;
+        const token = await issueSignedToken({
+          pathname,
+          operations: ["put"],
+          allowedContentTypes,
           maximumSizeInBytes: MAX_BYTES,
-          addRandomSuffix: true
+          validUntil: Date.now() + 60 * 60 * 1000
+        });
+
+        return {
+          token,
+          urlOptions: {
+            allowedContentTypes,
+            maximumSizeInBytes: MAX_BYTES,
+            addRandomSuffix: true,
+            allowOverwrite: false,
+            validUntil: Date.now() + 10 * 60 * 1000
+          }
         };
       },
       onUploadCompleted: async ({ blob }) => {

@@ -831,17 +831,18 @@ function mediaPath(kind, ext) {
 }
 
 async function uploadBlob(blob, pathname) {
-  let upload;
+  let uploadPresigned;
   try {
-    const mod = await import("https://esm.sh/@vercel/blob/client");
-    upload = mod.upload;
+    const mod = await import("https://esm.sh/@vercel/blob@2/client");
+    uploadPresigned = mod.uploadPresigned;
   } catch {
     throw new Error("Gagal memuat modul upload. Periksa koneksi internet.");
   }
-  if (typeof upload !== "function") throw new Error("Modul upload tidak tersedia.");
-  const result = await upload(pathname, blob, {
+  if (typeof uploadPresigned !== "function") throw new Error("Modul upload tidak tersedia.");
+  const result = await uploadPresigned(pathname, blob, {
     access: "public",
-    handleUploadUrl: "/api/upload"
+    handleUploadUrl: "/api/upload",
+    contentType: blob.type || undefined
   });
   if (!result || !result.url) throw new Error("Upload gagal, silakan coba lagi.");
   return result.url;
