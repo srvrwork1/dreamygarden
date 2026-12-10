@@ -8,7 +8,7 @@
    4.  Countdown
    5.  Bride & Groom
    6.  Events
-   7.  Our Journey (full-bleed parallax)
+   7.  Our Journey (vertical timeline)
    8.  Gallery + lightbox
    9.  Wedding gift
    10. RSVP & wishes
@@ -913,59 +913,30 @@ body.intro-pending .intro-fade {
   line-height: 1.6;
 }
 
-/* ---------- 7. Our Journey (3D Fly-Through) ---------- */
+/* ---------- 7. Our Journey (Vertical Timeline) ---------- */
 #our-journey.journey {
   position: relative;
   width: 100%;
-  height: 100vh;
-  min-height: 100vh;
+  padding: clamp(4.5rem, 9vw, 7rem) 0;
   overflow: hidden;
   background-color: #2f3e34;
+  background-image:
+    radial-gradient(circle at 50% 6%, rgba(200, 169, 106, 0.18), transparent 52%),
+    radial-gradient(circle at 50% 94%, rgba(58, 74, 62, 0.85), transparent 60%),
+    linear-gradient(180deg, #2f3e34 0%, #3a4a3e 100%);
   color: #F5F2EB;
   isolation: isolate;
-  z-index: 1;
 }
-.journey__scene {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  pointer-events: none;
-}
-.journey__layer {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transform-origin: 42% 52%;
-  will-change: transform, opacity;
-  pointer-events: none;
-  user-select: none;
-  transform: translate3d(0, 0, 0);
-  backface-visibility: hidden;
-  -webkit-backface-visibility: hidden;
-}
-.journey__layer--bg { z-index: 1; }
-.journey__layer--mid { z-index: 2; }
-.journey__layer--fg { z-index: 3; }
-.journey__content {
+.journey__inner {
   position: relative;
-  z-index: 10;
+  z-index: 1;
   width: min(1100px, 92%);
   margin-inline: auto;
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  perspective: 1200px;
-  transform-style: preserve-3d;
-  padding: clamp(1.5rem, 4vw, 3rem) 0;
 }
 .journey__heading {
   text-align: center;
   max-width: 720px;
-  margin: 0 auto 1.5rem;
+  margin: 0 auto clamp(2.5rem, 6vw, 4rem);
   will-change: transform, opacity;
 }
 .journey__heading .eyebrow--light { color: #C8A96A; }
@@ -981,74 +952,16 @@ body.intro-pending .intro-fade {
   line-height: 1.8;
   font-weight: 300;
 }
-.journey__cards {
-  position: relative;
-  width: min(760px, 96vw);
-  min-height: clamp(260px, 40vh, 380px);
-  transform-style: preserve-3d;
-}
-.journey-card {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  padding: clamp(1.5rem, 4vw, 2.5rem) clamp(1.5rem, 4vw, 3rem);
-  border-radius: 18px;
-  border: 1px solid rgba(200, 169, 106, 0.45);
-  background: rgba(28, 38, 32, 0.72);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  box-shadow: 0 30px 80px -40px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.06);
-  color: #F5F2EB;
-  will-change: transform, opacity;
-  transform-style: preserve-3d;
-  opacity: 0;
-  pointer-events: none;
-}
-.journey-card.is-active {
-  opacity: 1;
-  pointer-events: auto;
-}
-.journey-card__year {
-  display: inline-flex;
-  align-self: flex-start;
-  padding: 0.35rem 0.85rem;
-  margin-bottom: 1rem;
-  font-size: 0.68rem;
-  font-weight: 500;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-  color: #E6D2A8;
-  background: rgba(200, 169, 106, 0.12);
-  border: 1px solid rgba(200, 169, 106, 0.42);
-  border-radius: 999px;
-}
-.journey-card__title {
-  margin: 0;
-  font-family: var(--serif, "Cormorant Garamond", Georgia, serif);
-  font-size: clamp(1.65rem, 4vw, 2.35rem);
-  font-weight: 500;
-  line-height: 1.2;
-  color: #F5F2EB;
-}
-.journey-card__text {
-  margin: 1rem 0 0;
-  font-size: clamp(0.95rem, 2.2vw, 1.1rem);
-  line-height: 1.85;
-  color: rgba(245, 242, 235, 0.88);
-}
-.journey-card:hover,
-.journey-card:focus-within {
-  border-color: rgba(200, 169, 106, 0.85);
-  box-shadow: 0 30px 80px -40px rgba(0, 0, 0, 0.8), 0 0 28px rgba(200, 169, 106, 0.18);
+.journey__timeline {
+  perspective: 1000px;
 }
 
 .timeline {
   position: relative;
   width: min(980px, 100%);
-  margin: clamp(2.2rem, 5vw, 3.5rem) auto 0;
+  margin: 0 auto;
   padding: 0.5rem 0;
+  transform-style: preserve-3d;
 }
 .timeline__line {
   position: absolute;
@@ -1076,6 +989,7 @@ body.intro-pending .intro-fade {
   position: relative;
   width: 50%;
   padding: 0 3.2rem 2.2rem 0;
+  transform-style: preserve-3d;
 }
 .timeline__item:last-child { padding-bottom: 0; }
 .timeline__item:nth-child(even) {
@@ -1116,7 +1030,9 @@ body.intro-pending .intro-fade {
   box-shadow: 0 18px 40px rgba(10, 16, 13, 0.22);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
-  transition: transform 0.35s var(--ease), border-color 0.35s var(--ease), box-shadow 0.35s var(--ease), background-color 0.35s var(--ease);
+  transform-style: preserve-3d;
+  will-change: transform, opacity;
+  transition: border-color 0.35s var(--ease), box-shadow 0.35s var(--ease), background-color 0.35s var(--ease);
 }
 .timeline__year {
   display: inline-flex;
