@@ -5,7 +5,7 @@
   "type": "module",
   "description": "Wedding invitation with Vercel Serverless Functions + Vercel Blob admin dashboard",
   "engines": {
-    "node": "20.x"
+    "node": "26.x"
   },
   "dependencies": {
     "@vercel/blob": "latest"
