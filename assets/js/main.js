@@ -361,8 +361,22 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     const brideNick = bride.nick || WEDDING.bride.nick;
     const groomNick = groom.nick || WEDDING.groom.nick;
+    const coupleTitle = brideNick + " & " + groomNick + " - The Wedding";
+    const coupleDesc = "Undangan pernikahan digital " + brideNick + " & " + groomNick + " - sebuah perayaan cinta di tengah taman yang tenang.";
 
-    document.title = brideNick + " & " + groomNick + " - The Wedding";
+    document.title = coupleTitle;
+    const metaDesc = document.querySelector('meta[name="description"]');
+    if (metaDesc) metaDesc.setAttribute("content", coupleDesc);
+    const metaPairs = [
+      ['meta[property="og:title"]', coupleTitle],
+      ['meta[property="og:description"]', coupleDesc],
+      ['meta[name="twitter:title"]', coupleTitle],
+      ['meta[name="twitter:description"]', coupleDesc]
+    ];
+    metaPairs.forEach(([sel, value]) => {
+      const el = document.querySelector(sel);
+      if (el) el.setAttribute("content", value);
+    });
 
     const monogram = document.querySelector(".hero__monogram");
     if (monogram) {
