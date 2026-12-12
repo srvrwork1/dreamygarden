@@ -1621,7 +1621,7 @@ body.intro-pending .intro-fade {
   position: relative;
   width: 100%;
   overflow: hidden;
-  background-color: #1f2a22;
+  background-color: #19221b;
   isolation: isolate;
 }
 .closing-parallax__layers {
@@ -1634,28 +1634,31 @@ body.intro-pending .intro-fade {
   position: absolute;
   left: 0;
   width: 100%;
-  height: 120%;
-  top: -10%;
   object-fit: cover;
-  object-position: center center;
   pointer-events: none;
   will-change: transform;
 }
-.closing-parallax__layer--sky { z-index: 1; }
-.closing-parallax__layer--mid { z-index: 2; }
-.closing-parallax__layer--field { z-index: 3; }
+.closing-parallax__layer--sky {
+  z-index: 1;
+  top: -8%;
+  height: 116%;
+  object-position: center top;
+}
+.closing-parallax__layer--mid,
+.closing-parallax__layer--field,
 .closing-parallax__layer--bokeh {
-  z-index: 4;
-  top: auto;
   bottom: -6%;
-  height: 115%;
+  height: 114%;
   object-position: bottom center;
 }
+.closing-parallax__layer--mid { z-index: 2; }
+.closing-parallax__layer--field { z-index: 3; }
+.closing-parallax__layer--bokeh { z-index: 4; }
 .closing-parallax__scrim {
   position: absolute;
   inset: 0;
   z-index: 5;
-  background: linear-gradient(180deg, rgba(25, 34, 28, 0.78) 0%, rgba(25, 34, 28, 0.45) 45%, rgba(18, 25, 20, 0.85) 100%);
+  background: linear-gradient(180deg, rgba(22, 31, 25, 0.82) 0%, rgba(22, 31, 25, 0.45) 45%, rgba(16, 23, 18, 0.85) 100%);
   pointer-events: none;
 }
 .closing-parallax__content {

@@ -1354,7 +1354,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
 
   /* ===========================================================
-     11. Closing 4-Layer Parallax (With Love + Footer)
+     11. Closing 4-Layer Parallax (With Love + Footer) - POV top-to-bottom
      =========================================================== */
   function initClosingParallax() {
     const section = document.getElementById("closing-parallax");
@@ -1394,10 +1394,11 @@ document.addEventListener("DOMContentLoaded", async () => {
           }
         });
 
-        if (sky)   tl.fromTo(sky,   { yPercent: isMobile ? -3 : -6, scale: 1.08, rotation: 0.01, force3D: true }, { yPercent: isMobile ? 3 : 6, scale: 1.02, rotation: 0.01, force3D: true }, 0);
-        if (mid)   tl.fromTo(mid,   { yPercent: isMobile ? 2 : 4, rotation: 0.01, force3D: true }, { yPercent: isMobile ? -2 : -4, rotation: 0.01, force3D: true }, 0);
-        if (field) tl.fromTo(field, { yPercent: isMobile ? 5 : 8, rotation: 0.01, force3D: true }, { yPercent: isMobile ? -4 : -8, rotation: 0.01, force3D: true }, 0);
-        if (bokeh) tl.fromTo(bokeh, { yPercent: isMobile ? 7 : 12, rotation: 0.01, force3D: true }, { yPercent: isMobile ? -2 : -4, rotation: 0.01, force3D: true }, 0);
+        // POV top-to-bottom: sky drifts down slowly, hills/flowers rise from below, bokeh rises fastest
+        if (sky)   tl.fromTo(sky,   { yPercent: isMobile ? -3 : -6, scale: 1.06, rotation: 0.01, force3D: true }, { yPercent: 0, scale: 1, rotation: 0.01, force3D: true }, 0);
+        if (mid)   tl.fromTo(mid,   { yPercent: isMobile ? 8 : 12, rotation: 0.01, force3D: true }, { yPercent: 0, rotation: 0.01, force3D: true }, 0);
+        if (field) tl.fromTo(field, { yPercent: isMobile ? 15 : 22, rotation: 0.01, force3D: true }, { yPercent: 0, rotation: 0.01, force3D: true }, 0);
+        if (bokeh) tl.fromTo(bokeh, { yPercent: isMobile ? 24 : 36, rotation: 0.01, force3D: true }, { yPercent: 0, rotation: 0.01, force3D: true }, 0);
 
         // Text reveal as section enters viewport
         if (contentItems.length) {
