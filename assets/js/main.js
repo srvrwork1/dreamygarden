@@ -779,7 +779,10 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     // Build pinned parallax after unlock so user can scroll through it slowly.
     buildParallax();
-    if (hasScrollTrigger) ScrollTrigger.refresh();
+    if (hasScrollTrigger) {
+      ScrollTrigger.refresh(true);
+      setTimeout(() => ScrollTrigger.refresh(true), 200);
+    }
     playMusic();
   }
 
@@ -1390,7 +1393,8 @@ document.addEventListener("DOMContentLoaded", async () => {
             start: "top bottom",
             end: "bottom bottom",
             scrub: scrub,
-            invalidateOnRefresh: true
+            invalidateOnRefresh: true,
+            refreshPriority: -1
           }
         });
 
@@ -1467,8 +1471,29 @@ document.addEventListener("DOMContentLoaded", async () => {
   initClosingParallax();
   initAggressiveSlideUp();
 
-  // Recalculate trigger positions once all images have loaded.
+  // Recalculate trigger positions once layout/images/fonts are stable.
+  function refreshScrollTriggers() {
+    if (hasScrollTrigger) ScrollTrigger.refresh(true);
+  }
   window.addEventListener("load", () => {
-    if (hasScrollTrigger) ScrollTrigger.refresh();
+    refreshScrollTriggers();
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => refreshScrollTriggers()).catch(() => {});
+    }
   });
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(() => refreshScrollTriggers()).catch(() => {});
+  }
+
+  // Refresh when dynamic content (e.g. RSVP wishes) changes page height.
+  if (typeof ResizeObserver !== "undefined") {
+    const roTarget = document.querySelector("main") || document.body;
+    let roTimer = null;
+    const ro = new ResizeObserver(() => {
+      if (!hasScrollTrigger) return;
+      clearTimeout(roTimer);
+      roTimer = setTimeout(() => ScrollTrigger.refresh(), 120);
+    });
+    ro.observe(roTarget);
+  }
 });
