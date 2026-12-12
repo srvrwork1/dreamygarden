@@ -362,6 +362,8 @@ document.addEventListener("DOMContentLoaded", async () => {
     const brideNick = bride.nick || WEDDING.bride.nick;
     const groomNick = groom.nick || WEDDING.groom.nick;
 
+    document.title = brideNick + " & " + groomNick + " - The Wedding";
+
     const monogram = document.querySelector(".hero__monogram");
     if (monogram) {
       monogram.innerHTML = escapeHtml(brideNick.charAt(0).toUpperCase()) +
