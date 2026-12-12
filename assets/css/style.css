@@ -229,7 +229,7 @@ body.intro-pending .intro-fade {
 }
 .section--closing {
   color: #ece7db;
-  background: radial-gradient(ellipse at 50% 0%, #47584a, #313d34 70%, #29332c);
+  background: transparent;
 }
 .section--events {
   z-index: 2;
@@ -1616,12 +1616,62 @@ body.intro-pending .intro-fade {
   word-break: break-word;
 }
 
-/* ---------- 11. Closing & footer ---------- */
+/* ---------- 11. Closing & footer (4-layer parallax) ---------- */
+#closing-parallax.closing-parallax {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  background-color: #1f2a22;
+  isolation: isolate;
+}
+.closing-parallax__layers {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+.closing-parallax__layer {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 120%;
+  top: -10%;
+  object-fit: cover;
+  object-position: center center;
+  pointer-events: none;
+  will-change: transform;
+}
+.closing-parallax__layer--sky { z-index: 1; }
+.closing-parallax__layer--mid { z-index: 2; }
+.closing-parallax__layer--field { z-index: 3; }
+.closing-parallax__layer--bokeh {
+  z-index: 4;
+  top: auto;
+  bottom: -6%;
+  height: 115%;
+  object-position: bottom center;
+}
+.closing-parallax__scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  background: linear-gradient(180deg, rgba(25, 34, 28, 0.78) 0%, rgba(25, 34, 28, 0.45) 45%, rgba(18, 25, 20, 0.85) 100%);
+  pointer-events: none;
+}
+.closing-parallax__content {
+  position: relative;
+  z-index: 6;
+}
+#closing-parallax .section--closing {
+  padding-top: clamp(5.5rem, 12vw, 9rem);
+  padding-bottom: clamp(2rem, 4vw, 3rem);
+}
 .closing__quote {
   max-width: 720px;
   margin-inline: auto;
   text-align: center;
   color: #ece7db;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.25);
 }
 .closing__mark {
   color: rgba(224, 198, 140, 0.55);
@@ -1661,18 +1711,19 @@ body.intro-pending .intro-fade {
 
 .footer {
   position: relative;
-  padding: 2.6rem 1.5rem;
+  padding: 2.2rem 1.5rem 2.8rem;
   text-align: center;
-  background: #29332c;
-  color: rgba(250, 247, 242, 0.72);
-  overflow: hidden;
+  background: transparent;
+  color: rgba(250, 247, 242, 0.78);
+  overflow: visible;
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.25);
 }
 .footer::before {
   content: "";
   position: absolute;
   top: 0;
-  left: 0;
-  right: 0;
+  left: 10%;
+  right: 10%;
   height: 1px;
   background: linear-gradient(90deg, transparent, rgba(197, 160, 89, 0.6), transparent);
 }
@@ -1692,6 +1743,13 @@ body.intro-pending .intro-fade {
 .footer__credit strong {
   font-weight: 500;
   color: #f6f1e5;
+}
+@media (max-width: 768px) {
+  #closing-parallax .section--closing {
+    padding-top: 4.5rem;
+    padding-bottom: 1.5rem;
+  }
+  .footer { padding: 1.8rem 1.2rem 2.4rem; }
 }
 
 /* ---------- 12. Toast ---------- */

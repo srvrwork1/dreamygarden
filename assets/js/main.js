@@ -1354,7 +1354,72 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
 
   /* ===========================================================
-     11. Aggressive Slide-Up on Scroll (GSAP + ScrollTrigger)
+     11. Closing 4-Layer Parallax (With Love + Footer)
+     =========================================================== */
+  function initClosingParallax() {
+    const section = document.getElementById("closing-parallax");
+    if (!section) return;
+
+    const sky = section.querySelector(".closing-parallax__layer--sky");
+    const mid = section.querySelector(".closing-parallax__layer--mid");
+    const field = section.querySelector(".closing-parallax__layer--field");
+    const bokeh = section.querySelector(".closing-parallax__layer--bokeh");
+    const contentItems = Array.from(section.querySelectorAll(".closing-animate"));
+
+    if (!hasGSAP || !hasScrollTrigger || reduceMotion) {
+      if (hasGSAP) {
+        [sky, mid, field, bokeh].forEach((el) => { if (el) gsap.set(el, { clearProps: "transform" }); });
+        contentItems.forEach((el) => gsap.set(el, { opacity: 1, y: 0, clearProps: "transform" }));
+      } else {
+        contentItems.forEach((el) => { el.style.opacity = "1"; el.style.transform = "none"; });
+      }
+      return;
+    }
+
+    ScrollTrigger.config({ ignoreMobileResize: true });
+
+    gsap.context(() => {
+      const mm = gsap.matchMedia();
+
+      const build = (isMobile) => {
+        const scrub = isMobile ? 1.2 : 1.5;
+        const tl = gsap.timeline({
+          defaults: { ease: "none", force3D: true },
+          scrollTrigger: {
+            trigger: section,
+            start: "top bottom",
+            end: "bottom bottom",
+            scrub: scrub,
+            invalidateOnRefresh: true
+          }
+        });
+
+        if (sky)   tl.fromTo(sky,   { yPercent: isMobile ? -3 : -6, scale: 1.08, rotation: 0.01, force3D: true }, { yPercent: isMobile ? 3 : 6, scale: 1.02, rotation: 0.01, force3D: true }, 0);
+        if (mid)   tl.fromTo(mid,   { yPercent: isMobile ? 2 : 4, rotation: 0.01, force3D: true }, { yPercent: isMobile ? -2 : -4, rotation: 0.01, force3D: true }, 0);
+        if (field) tl.fromTo(field, { yPercent: isMobile ? 5 : 8, rotation: 0.01, force3D: true }, { yPercent: isMobile ? -4 : -8, rotation: 0.01, force3D: true }, 0);
+        if (bokeh) tl.fromTo(bokeh, { yPercent: isMobile ? 7 : 12, rotation: 0.01, force3D: true }, { yPercent: isMobile ? -2 : -4, rotation: 0.01, force3D: true }, 0);
+
+        // Text reveal as section enters viewport
+        if (contentItems.length) {
+          gsap.set(contentItems, { opacity: 0, y: 35, willChange: "transform, opacity" });
+          contentItems.forEach((el) => {
+            ScrollTrigger.create({
+              trigger: el,
+              start: "top 88%",
+              onEnter: () => gsap.to(el, { opacity: 1, y: 0, duration: 0.8, ease: "power3.out", overwrite: "auto" }),
+              onLeaveBack: () => gsap.to(el, { opacity: 0, y: 35, duration: 0.3, ease: "power2.in", overwrite: "auto" })
+            });
+          });
+        }
+      };
+
+      mm.add("(min-width: 769px)", () => { build(false); });
+      mm.add("(max-width: 768px)", () => { build(true); });
+    }, section);
+  }
+
+  /* ===========================================================
+     12. Aggressive Slide-Up on Scroll (GSAP + ScrollTrigger)
      =========================================================== */
   function initAggressiveSlideUp() {
     if (!hasGSAP || !hasScrollTrigger || reduceMotion) {
@@ -1398,6 +1463,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
 
   initJourney();
+  initClosingParallax();
   initAggressiveSlideUp();
 
   // Recalculate trigger positions once all images have loaded.
