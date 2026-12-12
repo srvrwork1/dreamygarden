@@ -361,8 +361,12 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     const brideNick = bride.nick || WEDDING.bride.nick;
     const groomNick = groom.nick || WEDDING.groom.nick;
-    const coupleTitle = brideNick + " & " + groomNick + " - The Wedding";
-    const coupleDesc = "Undangan pernikahan digital " + brideNick + " & " + groomNick + " - sebuah perayaan cinta di tengah taman yang tenang.";
+    const coupleTitle = "The Wedding of " + brideNick + " & " + groomNick;
+    const guestName = (document.getElementById("heroGuest")?.textContent || "").trim();
+    const isPersonal = guestName && guestName.toLowerCase() !== "tamu undangan";
+    const coupleDesc = isPersonal
+      ? "Kepada Yth. " + guestName + " — Dengan memohon rahmat dan ridho Allah SWT, kami mengundang Anda menghadiri acara pernikahan " + brideNick + " & " + groomNick + "."
+      : "Dengan memohon rahmat dan ridho Allah SWT, kami mengundang Anda menghadiri acara pernikahan " + brideNick + " & " + groomNick + ".";
 
     document.title = coupleTitle;
     const metaDesc = document.querySelector('meta[name="description"]');

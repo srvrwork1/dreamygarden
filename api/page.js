@@ -1,4 +1,4 @@
-import fs from "node:fs";
+﻿import fs from "node:fs";
 import path from "node:path";
 import { getConfig } from "../lib/store.js";
 
@@ -17,15 +17,28 @@ function safeNick(person, fallback) {
   return nick || fallback;
 }
 
-function buildMeta(config) {
+function getGuestName(req) {
+  try {
+    const host = req.headers["x-forwarded-host"] || req.headers.host || "localhost";
+    const proto = req.headers["x-forwarded-proto"] || "https";
+    const url = new URL(req.url || "/", `${proto}://${host}`);
+    const to = (url.searchParams.get("to") || "").trim().replace(/\s+/g, " ");
+    return to.slice(0, 120);
+  } catch {
+    return "";
+  }
+}
+
+function buildMeta(config, guestName) {
   const couple = (config && config.couple) || {};
-  const bride = safeNick(couple.bride, "Risa");
-  const groom = safeNick(couple.groom, "Daffa");
-  const title = `${bride} & ${groom} - The Wedding`;
-  const description = `Undangan pernikahan digital ${bride} & ${groom} - sebuah perayaan cinta di tengah taman yang tenang.`;
+  const bride = safeNick(couple.bride, "Mempelai Wanita");
+  const groom = safeNick(couple.groom, "Mempelai Pria");
+  const title = `The Wedding of ${bride} & ${groom}`;
+  const description = guestName
+    ? `Kepada Yth. ${guestName} — Dengan memohon rahmat dan ridho Allah SWT, kami mengundang Anda menghadiri acara pernikahan ${bride} & ${groom}.`
+    : `Dengan memohon rahmat dan ridho Allah SWT, kami mengundang Anda menghadiri acara pernikahan ${bride} & ${groom}.`;
   const monogram = `${bride.charAt(0).toUpperCase()} & ${groom.charAt(0).toUpperCase()}`;
-  const shortMonogram = `${bride.charAt(0).toUpperCase()}&${groom.charAt(0).toUpperCase()}`;
-  return { bride, groom, title, description, monogram, shortMonogram };
+  return { bride, groom, title, description, monogram };
 }
 
 function inject(html, meta) {
@@ -91,12 +104,15 @@ export default async function handler(req, res) {
   try {
     const filePath = path.join(process.cwd(), "index.html");
     const html = fs.readFileSync(filePath, "utf8");
-    const config = await getConfig();
-    const meta = buildMeta(config);
+    const config = await getConfig(); // reads latest Blob config (no-store) with safe defaults
+    const guestName = getGuestName(req);
+    const meta = buildMeta(config, guestName);
     const rendered = inject(html, meta);
 
     res.setHeader("Content-Type", "text/html; charset=utf-8");
-    res.setHeader("Cache-Control", "no-store, max-age=0");
+    res.setHeader("Cache-Control", "no-cache, no-store, must-revalidate");
+    res.setHeader("Pragma", "no-cache");
+    res.setHeader("Expires", "0");
     res.status(200).send(rendered);
   } catch (err) {
     console.error("[api/page]", err);
