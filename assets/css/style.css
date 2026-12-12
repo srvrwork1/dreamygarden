@@ -1638,7 +1638,7 @@ body.intro-pending .intro-fade {
   pointer-events: none;
   will-change: transform;
   opacity: 1;
-  filter: brightness(0.98) saturate(1.04);
+  filter: brightness(1.06) saturate(1.08);
 }
 .closing-parallax__layer--sky {
   z-index: 1;
@@ -1668,10 +1668,10 @@ body.intro-pending .intro-fade {
   z-index: 5;
   background: linear-gradient(
     180deg,
-    rgba(20, 28, 22, 0.40) 0%,
-    rgba(20, 28, 22, 0.10) 32%,
-    rgba(20, 28, 22, 0.08) 72%,
-    rgba(16, 22, 18, 0.42) 100%
+    rgba(20, 28, 22, 0.22) 0%,
+    rgba(20, 28, 22, 0.0) 32%,
+    rgba(20, 28, 22, 0.0) 78%,
+    rgba(16, 22, 18, 0.25) 100%
   );
   pointer-events: none;
 }

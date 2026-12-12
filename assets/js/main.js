@@ -1390,7 +1390,7 @@ document.addEventListener("DOMContentLoaded", async () => {
           defaults: { ease: "none", force3D: true },
           scrollTrigger: {
             trigger: section,
-            start: "top 85%",
+            start: "top bottom",
             end: "bottom bottom",
             scrub: scrub,
             invalidateOnRefresh: true,
