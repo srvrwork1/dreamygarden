@@ -1229,32 +1229,30 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
 
   /* ===========================================================
-     10. Our Journey - Scroll-driven zoom-out to timeline
+     10. Our Journey - Vertical timeline scroll-triggered entrance
      =========================================================== */
   function initJourney() {
     const section = document.getElementById("our-journey");
     if (!section) return;
 
     const heading = section.querySelector("#journeyHeading");
+    const timeline = section.querySelector(".journey__timeline");
     const progress = section.querySelector(".timeline__progress");
     const items = Array.from(section.querySelectorAll(".timeline__item"));
     const cards = Array.from(section.querySelectorAll("[data-journey-card]"));
-    if (!cards.length) return;
 
-    // Hover: gold border glow + subtle 3D tilt (only when card has landed)
+    // Interactive hover: gold border glow + subtle 3D tilt (max ±5deg)
     cards.forEach((card) => {
       card.addEventListener("mousemove", (e) => {
-        if (!hasGSAP || card.dataset.landed !== "1") return;
+        if (!hasGSAP) return;
         const rect = card.getBoundingClientRect();
-        const dx = (e.clientX - (rect.left + rect.width / 2)) / (rect.width / 2);
-        const dy = (e.clientY - (rect.top + rect.height / 2)) / (rect.height / 2);
-        gsap.to(card, {
-          rotateY: Math.max(-5, Math.min(5, dx * 5)),
-          rotateX: Math.max(-5, Math.min(5, -dy * 5)),
-          duration: 0.35,
-          ease: "power2.out",
-          overwrite: "auto"
-        });
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        const dx = (e.clientX - cx) / (rect.width / 2);
+        const dy = (e.clientY - cy) / (rect.height / 2);
+        const rotY = Math.max(-5, Math.min(5, dx * 5));
+        const rotX = Math.max(-5, Math.min(5, -dy * 5));
+        gsap.to(card, { rotateX: rotX, rotateY: rotY, duration: 0.35, ease: "power2.out", overwrite: "auto" });
       });
       card.addEventListener("mouseleave", () => {
         if (!hasGSAP) return;
@@ -1262,157 +1260,95 @@ document.addEventListener("DOMContentLoaded", async () => {
       });
     });
 
+    const initialState = { opacity: 0, y: 55, z: -120, rotateX: 12, scale: 0.92 };
+
     // Fallback: no GSAP / reduced motion => show everything statically
     if (!hasGSAP || !hasScrollTrigger || reduceMotion) {
       if (hasGSAP) {
-        if (heading) gsap.set(heading, { opacity: 1, y: 0, clearProps: "transform" });
+        if (heading) gsap.set(heading, { opacity: 1, y: 0 });
         if (progress) gsap.set(progress, { scaleY: 1 });
-        gsap.set(cards, { opacity: 1, x: 0, y: 0, scale: 1, rotateX: 0, rotateY: 0, clearProps: "transform" });
-      } else {
-        cards.forEach((c) => { c.style.opacity = "1"; c.style.transform = "none"; c.style.pointerEvents = "auto"; });
+        gsap.set(cards, { opacity: 1, y: 0, z: 0, rotateX: 0, rotateY: 0, scale: 1 });
       }
       items.forEach((item) => item.classList.add("is-active"));
-      cards.forEach((c) => { c.dataset.landed = "1"; c.style.pointerEvents = "auto"; });
       return;
     }
 
-    ScrollTrigger.config({ ignoreMobileResize: true });
-
     gsap.context(() => {
-      // Compute offsets so each card can start at the visual center of the section
-      const offsets = cards.map(() => ({ x: 0, y: 0 }));
-      const calcOffsets = () => {
-        cards.forEach((card, i) => {
-          gsap.set(card, { x: 0, y: 0, scale: 1, rotateX: 0, rotateY: 0 });
-          const s = section.getBoundingClientRect();
-          const r = card.getBoundingClientRect();
-          offsets[i] = {
-            x: (s.left + s.width / 2) - (r.left + r.width / 2),
-            y: (s.top + s.height / 2) - (r.top + r.height / 2)
-          };
-        });
-      };
-      calcOffsets();
-      ScrollTrigger.addEventListener("refreshInit", calcOffsets);
-
-      const setInitial = (startScale) => {
-        if (heading) gsap.set(heading, { opacity: 0, y: 24 });
-        if (progress) gsap.set(progress, { scaleY: 0, transformOrigin: "top center" });
-        cards.forEach((card, i) => {
-          card.dataset.landed = "0";
-          gsap.set(card, {
-            opacity: 0,
-            x: offsets[i].x,
-            y: offsets[i].y,
-            scale: startScale,
-            rotateX: 0,
-            rotateY: 0,
-            zIndex: 10,
-            pointerEvents: "none",
-            transformOrigin: "50% 50%",
-            force3D: true
-          });
-        });
-        items.forEach((item) => item.classList.remove("is-active"));
-      };
-
-      const buildTimeline = (startScale, endDistance, scrub) => {
-        setInitial(startScale);
-
-        const tl = gsap.timeline({
-          defaults: { ease: "none" },
-          scrollTrigger: {
-            trigger: section,
-            start: "top top",
-            end: endDistance,
-            pin: true,
-            pinSpacing: true,
-            anticipatePin: 1,
-            scrub: scrub,
-            invalidateOnRefresh: true
+      // Header entrance
+      if (heading) {
+        gsap.set(heading, { opacity: 0, y: 40 });
+        ScrollTrigger.create({
+          trigger: heading,
+          start: "top 86%",
+          onEnter: () => {
+            gsap.to(heading, { opacity: 1, y: 0, duration: 0.7, ease: "power3.out", overwrite: "auto" });
+          },
+          onLeaveBack: () => {
+            gsap.to(heading, { opacity: 0, y: 40, duration: 0.3, ease: "power2.in", overwrite: "auto" });
           }
         });
+      }
 
-        // Header reveal at the very beginning
-        if (heading) {
-          tl.to(heading, { opacity: 1, y: 0, duration: 0.06, ease: "power2.out" }, 0);
-        tl.to({}, { duration: 0.04 }, 0); // small buffer before first card
-        }
-
-        // Gold progress line grows in sync across the whole scroll
-        if (progress) {
-          tl.to(progress, { scaleY: 1, duration: 1, ease: "none" }, 0);
-        }
-
-        // Sequential: each card zooms in at center, then zooms out to its timeline slot
-        const n = cards.length;
-        const slot = 1 / n;
-        const fadeIn = slot * 0.14;
-        const hold = slot * 0.08;
-        const travel = slot - fadeIn - hold;
-
-        cards.forEach((card, i) => {
-          const item = items[i];
-          const t0 = i * slot;
-
-          // Ensure centered start (functional so refresh/recalc stays accurate)
-          tl.set(card, {
-            x: () => offsets[i].x,
-            y: () => offsets[i].y,
-            scale: startScale,
-            opacity: 0,
-            zIndex: 10,
-            pointerEvents: "none"
-          }, 0);
-
-          // Appear big at center
-          tl.to(card, {
-            opacity: 1,
-            zIndex: 20,
-            pointerEvents: "auto",
-            duration: fadeIn,
-            ease: "power1.out",
-            onReverseComplete: () => {
-              gsap.set(card, { pointerEvents: "none", zIndex: 10, x: offsets[i].x, y: offsets[i].y, scale: startScale, opacity: 0 });
-              if (item) item.classList.remove("is-active");
-              card.dataset.landed = "0";
+      // Center timeline line draws downward as user scrolls
+      if (progress) {
+        gsap.fromTo(
+          progress,
+          { scaleY: 0, transformOrigin: "top center" },
+          {
+            scaleY: 1,
+            transformOrigin: "top center",
+            ease: "none",
+            scrollTrigger: {
+              trigger: timeline || section,
+              start: "top 80%",
+              end: "bottom 55%",
+              scrub: 1
             }
-          }, t0);
+          }
+        );
+      }
 
-          // Hold briefly at center (keeps it readable)
-          tl.to(card, { x: () => offsets[i].x, y: () => offsets[i].y, scale: startScale, duration: hold }, t0 + fadeIn);
+      // Each card gets its own 3D scroll-triggered entrance (no pin)
+      gsap.set(cards, initialState);
 
-          // Zoom-out & move back to its natural timeline position
-          tl.to(card, {
-            x: 0,
-            y: 0,
-            scale: 1,
-            zIndex: 5,
-            duration: travel,
-            ease: "power2.inOut",
-            force3D: true,
-            onComplete: () => {
-              if (item) item.classList.add("is-active");
-              card.dataset.landed = "1";
-            },
-            onReverseComplete: () => {
-              if (item) item.classList.remove("is-active");
-              card.dataset.landed = "0";
-            }
-          }, t0 + fadeIn + hold);
+      cards.forEach((card, i) => {
+        const item = items[i];
+        ScrollTrigger.create({
+          trigger: card,
+          start: "top 86%",
+          onEnter: () => {
+            gsap.fromTo(
+              card,
+              initialState,
+              {
+                opacity: 1,
+                y: 0,
+                z: 0,
+                rotateX: 0,
+                rotateY: 0,
+                scale: 1,
+                duration: 0.75,
+                ease: "power3.out",
+                overwrite: "auto"
+              }
+            );
+            if (item) item.classList.add("is-active");
+          },
+          onLeaveBack: () => {
+            gsap.to(card, {
+              opacity: 0,
+              y: 55,
+              z: -120,
+              rotateX: 12,
+              rotateY: 0,
+              scale: 0.92,
+              duration: 0.25,
+              ease: "power2.in",
+              overwrite: "auto"
+            });
+            if (item) item.classList.remove("is-active");
+          }
         });
-
-        return tl;
-      };
-
-      // Responsive: desktop bigger initial scale, mobile smaller to avoid overflow
-      ScrollTrigger.matchMedia({
-        "(min-width: 769px)": function () {
-          buildTimeline(1.7, "+=3200", 1.4);
-        },
-        "(max-width: 768px)": function () {
-          buildTimeline(1.15, "+=2200", 1.2);
-        }
       });
     }, section);
   }
@@ -1467,12 +1403,5 @@ document.addEventListener("DOMContentLoaded", async () => {
   // Recalculate trigger positions once all images have loaded.
   window.addEventListener("load", () => {
     if (hasScrollTrigger) ScrollTrigger.refresh();
-  });
-  // Refresh again after the gate opens (layout/scroll unlock) so pin positions are correct.
-  if (openBtn) openBtn.addEventListener("click", () => {
-    if (hasScrollTrigger) {
-      requestAnimationFrame(() => ScrollTrigger.refresh());
-      setTimeout(() => ScrollTrigger.refresh(), 300);
-    }
   });
 });
