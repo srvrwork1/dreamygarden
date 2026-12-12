@@ -1651,6 +1651,12 @@ body.intro-pending .intro-fade {
   height: 114%;
   object-position: bottom center;
 }
+@media (max-width: 768px) {
+  .closing-parallax__layer--sky,
+  .closing-parallax__layer--mid,
+  .closing-parallax__layer--field { object-position: center center; }
+  .closing-parallax__layer--bokeh { object-position: bottom center; }
+}
 .closing-parallax__layer--mid { z-index: 2; }
 .closing-parallax__layer--field { z-index: 3; }
 .closing-parallax__layer--bokeh { z-index: 4; }
