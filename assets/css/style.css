@@ -1637,6 +1637,8 @@ body.intro-pending .intro-fade {
   object-fit: cover;
   pointer-events: none;
   will-change: transform;
+  opacity: 1;
+  filter: brightness(1.06) saturate(1.08);
 }
 .closing-parallax__layer--sky {
   z-index: 1;
@@ -1664,12 +1666,23 @@ body.intro-pending .intro-fade {
   position: absolute;
   inset: 0;
   z-index: 5;
-  background: linear-gradient(180deg, rgba(22, 31, 25, 0.82) 0%, rgba(22, 31, 25, 0.45) 45%, rgba(16, 23, 18, 0.85) 100%);
+  background: linear-gradient(
+    180deg,
+    rgba(20, 28, 22, 0.22) 0%,
+    rgba(20, 28, 22, 0.0) 32%,
+    rgba(20, 28, 22, 0.0) 78%,
+    rgba(16, 22, 18, 0.25) 100%
+  );
   pointer-events: none;
 }
 .closing-parallax__content {
   position: relative;
   z-index: 6;
+}
+.closing-parallax__content .section-head,
+.closing-parallax__content .closing__quote,
+.closing-parallax__content .footer {
+  text-shadow: 0 2px 14px rgba(15, 22, 17, 0.65), 0 1px 3px rgba(0, 0, 0, 0.45);
 }
 #closing-parallax .section--closing {
   padding-top: clamp(5.5rem, 12vw, 9rem);
@@ -1680,7 +1693,6 @@ body.intro-pending .intro-fade {
   margin-inline: auto;
   text-align: center;
   color: #ece7db;
-  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.25);
 }
 .closing__mark {
   color: rgba(224, 198, 140, 0.55);

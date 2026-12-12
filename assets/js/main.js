@@ -1404,17 +1404,28 @@ document.addEventListener("DOMContentLoaded", async () => {
         if (field) tl.fromTo(field, { yPercent: isMobile ? 15 : 22, rotation: 0.01, force3D: true }, { yPercent: 0, rotation: 0.01, force3D: true }, 0);
         if (bokeh) tl.fromTo(bokeh, { yPercent: isMobile ? 24 : 36, rotation: 0.01, force3D: true }, { yPercent: 0, rotation: 0.01, force3D: true }, 0);
 
-        // Text reveal as section enters viewport
-        if (contentItems.length) {
-          gsap.set(contentItems, { opacity: 0, y: 35, willChange: "transform, opacity" });
-          contentItems.forEach((el) => {
-            ScrollTrigger.create({
-              trigger: el,
-              start: "top 88%",
-              onEnter: () => gsap.to(el, { opacity: 1, y: 0, duration: 0.8, ease: "power3.out", overwrite: "auto" }),
-              onLeaveBack: () => gsap.to(el, { opacity: 0, y: 35, duration: 0.3, ease: "power2.in", overwrite: "auto" })
-            });
-          });
+        // Text: POV top-to-bottom layered descent (tied to same scroll timeline)
+        const head = section.querySelector(".section-head.closing-animate");
+        const quote = section.querySelector(".closing__quote.closing-animate");
+        const footer = section.querySelector(".footer");
+
+        if (head) {
+          tl.fromTo(head,
+            { y: isMobile ? -30 : -60, scale: 0.94, opacity: 0.1, force3D: true },
+            { y: 0, scale: 1, opacity: 1, force3D: true, ease: "none", duration: 0.7 },
+            0);
+        }
+        if (quote) {
+          tl.fromTo(quote,
+            { y: -35, scale: 0.96, opacity: 0, force3D: true },
+            { y: 0, scale: 1, opacity: 1, force3D: true, ease: "none", duration: 0.77 },
+            0.08);
+        }
+        if (footer) {
+          tl.fromTo(footer,
+            { y: 25, opacity: 0, force3D: true },
+            { y: 0, opacity: 1, force3D: true, ease: "none", duration: 0.8 },
+            0.2);
         }
       };
 
