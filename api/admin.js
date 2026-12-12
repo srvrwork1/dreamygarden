@@ -144,6 +144,14 @@ function normalizeGuests(data) {
     });
 }
 
+function normalizeGuestMessage(data, current) {
+  const d = isPlainObject(data) ? data : { template: data };
+  const tpl = str(d.template, 5000);
+  return {
+    template: tpl || current.template
+  };
+}
+
 function sanitizeClients(clients) {
   return (Array.isArray(clients) ? clients : []).map((c) => ({
     id: c.id,
@@ -166,10 +174,11 @@ function filterForRole(config, role) {
       journey: config.journey,
       album: config.album,
       gift: config.gift,
-      guests: config.guests
+      guests: config.guests,
+      guestMessage: config.guestMessage
     };
   }
-  return { guests: config.guests };
+  return { guests: config.guests, guestMessage: config.guestMessage };
 }
 
 function handleClients(req, res, config) {
@@ -318,6 +327,22 @@ export default async function handler(req, res) {
         config.guests = normalizeGuests(body.data !== undefined ? body.data : body.guests);
         await saveConfig(config);
         res.status(200).json({ guests: config.guests });
+        return;
+      }
+      res.status(405).json({ error: "Method not allowed" });
+      return;
+    }
+
+    if (resource === "guestMessage") {
+      if (method === "GET") {
+        res.status(200).json({ guestMessage: config.guestMessage });
+        return;
+      }
+      if (method === "PUT" || method === "POST") {
+        const body = parseBody(req);
+        config.guestMessage = normalizeGuestMessage(body.data !== undefined ? body.data : body.guestMessage, config.guestMessage);
+        await saveConfig(config);
+        res.status(200).json({ guestMessage: config.guestMessage });
         return;
       }
       res.status(405).json({ error: "Method not allowed" });

@@ -580,6 +580,7 @@ function guestRow(guest) {
   return `<div class="guest-row" data-item="guests" data-id="${esc(guest.id)}">
     <input type="text" data-field="name" value="${esc(guest.name)}" placeholder="Nama tamu">
     <div class="guest-row__tools">
+      <button type="button" class="btn btn--primary btn--sm" data-copy-msg>Salin Pesan</button>
       <button type="button" class="btn btn--ghost btn--sm" data-copy-link>Salin Link</button>
       <button type="button" class="btn btn--soft btn--sm" data-copy-wa>WhatsApp</button>
       <button type="button" class="icon-btn icon-btn--danger" data-del="guests" data-id="${esc(guest.id)}" title="Hapus">&times;</button>
@@ -587,11 +588,39 @@ function guestRow(guest) {
   </div>`;
 }
 
+const DEFAULT_GUEST_TEMPLATE = `Assalamu'alaikum Warahmatullahi Wabarakatuh / Salam Sejahtera,
+
+Tanpa mengurangi rasa hormat, kami mengundang Bapak/Ibu/Saudara/i *[Nama Tamu]* untuk menghadiri acara pernikahan kami:
+
+*[Nama Mempelai Pria] & [Nama Mempelai Wanita]*
+
+Detail undangan lengkap, waktu, serta lokasi acara dapat diakses melalui tautan berikut:
+?? [Masukkan Link Undangan]
+
+Merupakan suatu kehormatan dan kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir dan memberikan doa restu. Mohon maaf apabila pengiriman pesan ini kurang berkenan.
+
+Terima kasih.
+Wassalamu'alaikum Warahmatullahi Wabarakatuh.`;
+
 function renderGuests() {
   const guests = Array.isArray(state.data.guests) ? state.data.guests : [];
-  content.innerHTML = `<div class="panel">
+  const gm = state.data.guestMessage || {};
+  const tpl = typeof gm.template === "string" && gm.template ? gm.template : DEFAULT_GUEST_TEMPLATE;
+  content.innerHTML = `<div class="panel panel--guest-template">
+    ${head("Template Pesan Undangan", "Atur teks undangan yang otomatis disertakan saat menyalin link tamu.")}
+    <div class="field">
+      <textarea id="guestMessageTemplate" rows="12" style="min-height:240px;line-height:1.7">${esc(tpl)}</textarea>
+    </div>
+    <div class="notice notice--info" style="margin-top:10px">
+      <div><strong>Variabel otomatis:</strong> <code>[Nama Tamu]</code>, <code>[Nama Mempelai Pria]</code>, <code>[Nama Mempelai Wanita]</code>, <code>[Masukkan Link Undangan]</code></div>
+      <div style="margin-top:8px"><button type="button" class="btn btn--ghost btn--sm" id="guestTplReset">Reset ke Default</button></div>
+    </div>
+    <div class="actions"><button class="btn btn--primary" id="guestTplSave" data-save-guest-template disabled>Simpan Perubahan</button></div>
+  </div>
+
+  <div class="panel" style="margin-top:18px">
     ${head("Tamu Undangan", "Kelola daftar nama tamu dan bagikan link undangan personal.")}
-    <div class="notice notice--info">Link undangan otomatis menampilkan nama tamu pada kartu pembuka. Bagikan lewat WhatsApp atau salin tautannya.</div>
+    <div class="notice notice--info">Link undangan otomatis menampilkan nama tamu pada kartu pembuka. Gunakan "Salin Pesan" untuk menyalin pesan + link, atau "Salin Link" untuk URL saja.</div>
     <div class="guest-list" id="guestList">
       ${guests.map(guestRow).join("")}
     </div>
@@ -599,6 +628,21 @@ function renderGuests() {
     <button type="button" class="btn btn--soft btn--sm" style="margin-top:14px" data-add="guests">+ Tambah Tamu</button>
     <div class="actions"><button class="btn btn--primary" data-save="guests">Simpan Perubahan</button></div>
   </div>`;
+
+  const ta = document.getElementById("guestMessageTemplate");
+  const saveBtn = document.getElementById("guestTplSave");
+  const resetBtn = document.getElementById("guestTplReset");
+  const initial = tpl;
+  if (ta && saveBtn) {
+    ta.addEventListener("input", () => { saveBtn.disabled = ta.value === initial; });
+  }
+  if (resetBtn && ta && saveBtn) {
+    resetBtn.addEventListener("click", () => {
+      ta.value = DEFAULT_GUEST_TEMPLATE;
+      saveBtn.disabled = ta.value === initial;
+      ta.focus();
+    });
+  }
 }
 
 function renderClients() {
@@ -1009,8 +1053,23 @@ function guestLink(name) {
   return `${window.location.origin}/?to=${encodeURIComponent(name)}`;
 }
 
+function activeGuestTemplate() {
+  const gm = state.data && state.data.guestMessage;
+  const tpl = gm && typeof gm.template === "string" && gm.template.trim() ? gm.template : DEFAULT_GUEST_TEMPLATE;
+  return tpl;
+}
+
 function inviteMessage(name, link) {
-  return `Kepada ${name},\n\nDengan penuh sukacita kami mengundang Anda untuk hadir di hari bahagia kami. Silakan buka undangan melalui tautan berikut:\n${link}\n\nTerima kasih atas doa dan restunya.`;
+  const couple = (state.data && state.data.couple) || {};
+  const groom = couple.groom || {};
+  const bride = couple.bride || {};
+  const groomName = groom.nick || groom.full || "Mempelai Pria";
+  const brideName = bride.nick || bride.full || "Mempelai Wanita";
+  return activeGuestTemplate()
+    .replace(/\[Nama Tamu\]/g, name)
+    .replace(/\[Nama Mempelai Pria\]/g, groomName)
+    .replace(/\[Nama Mempelai Wanita\]/g, brideName)
+    .replace(/\[Masukkan Link Undangan\]/g, link);
 }
 
 async function copyText(text) {
@@ -1028,7 +1087,7 @@ async function copyText(text) {
   }
 }
 
-async function handleGuestShare(btn, viaWhatsApp) {
+async function handleGuestShare(btn, mode) {
   const row = btn.closest('[data-item="guests"]');
   const name = row ? row.querySelector('[data-field="name"]').value.trim() : "";
   if (!name) {
@@ -1036,11 +1095,34 @@ async function handleGuestShare(btn, viaWhatsApp) {
     return;
   }
   const link = guestLink(name);
-  if (viaWhatsApp) {
-    window.open(`https://wa.me/?text=${encodeURIComponent(inviteMessage(name, link))}`, "_blank", "noopener");
+  const msg = inviteMessage(name, link);
+  if (mode === "wa") {
+    window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, "_blank", "noopener");
+  } else if (mode === "message") {
+    await copyText(msg);
+    toast(`Pesan & link undangan untuk ${name} berhasil disalin`);
   } else {
     await copyText(link);
     toast("Link undangan disalin");
+  }
+}
+
+async function saveGuestTemplate(btn) {
+  try {
+    const ta = document.getElementById("guestMessageTemplate");
+    const template = ta ? ta.value : "";
+    if (!template.trim()) { toast("Template pesan tidak boleh kosong", "error"); return; }
+    setBusy(btn, true);
+    const res = await api("/api/admin?resource=guestMessage", {
+      method: "PUT",
+      body: JSON.stringify({ data: { template } })
+    });
+    if (res && res.guestMessage) state.data.guestMessage = res.guestMessage;
+    toast("Template pesan berhasil disimpan");
+    renderActive();
+  } catch (err) {
+    toast(err.message, "error");
+    setBusy(btn, false);
   }
 }
 
@@ -1183,11 +1265,17 @@ content.addEventListener("click", async (event) => {
   const rsvpRefresh = event.target.closest("[data-rsvp-refresh]");
   if (rsvpRefresh) { await refreshData(); return; }
 
+  const saveGuestTpl = event.target.closest("[data-save-guest-template]");
+  if (saveGuestTpl) { await saveGuestTemplate(saveGuestTpl); return; }
+
+  const copyMsg = event.target.closest("[data-copy-msg]");
+  if (copyMsg) { await handleGuestShare(copyMsg, "message"); return; }
+
   const copyLink = event.target.closest("[data-copy-link]");
-  if (copyLink) { await handleGuestShare(copyLink, false); return; }
+  if (copyLink) { await handleGuestShare(copyLink, "link"); return; }
 
   const copyWa = event.target.closest("[data-copy-wa]");
-  if (copyWa) { await handleGuestShare(copyWa, true); return; }
+  if (copyWa) { await handleGuestShare(copyWa, "wa"); return; }
 
   const clientCreate = event.target.closest("[data-client-create]");
   if (clientCreate) { await createClient(clientCreate); return; }
